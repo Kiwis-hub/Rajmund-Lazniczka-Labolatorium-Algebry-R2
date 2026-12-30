@@ -1,0 +1,4485 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Laboratorium Algebry Liniowej ℝ²</title>
+  <style>
+    /* =========================================================================
+       DESIGN TOKENS (3Blue1Brown Dark Theme — image_2da5be.png)
+       ========================================================================= */
+    :root {
+      --bg: #06090f;
+      --bg-elev: #0a101b;
+      --card: #0d1421;
+      --card-2: #111b2e;
+      --input-bg: #070b14;
+      --border: #1e293b;
+      --border-hi: #334155;
+
+      --text: #f1f5f9;
+      --text-muted: #94a3b8;
+      --text-dim: #64748b;
+
+      --cyan: #22d3ee;
+      --sky: #38bdf8;
+      --e1: #4ade80;      /* zielony e₁ */
+      --e2: #f87171;      /* koralowy e₂ */
+      --gold: #facc15;    /* złoty wektor u */
+      --violet: #a78bfa;
+      --danger: #fb7185;
+
+      --radius: 14px;
+      --radius-sm: 9px;
+      --shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, sans-serif;
+      line-height: 1.45;
+      min-height: 100vh;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .mono {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+    }
+
+    .c-cyan { color: var(--cyan); }
+    .c-sky { color: var(--sky); }
+    .c-e1 { color: var(--e1); }
+    .c-e2 { color: var(--e2); }
+    .c-gold { color: var(--gold); }
+    .c-violet { color: var(--violet); }
+    .c-muted { color: var(--text-muted); }
+
+    /* =========================================================================
+       TOP NAVIGATION BAR
+       ========================================================================= */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(6, 9, 15, 0.94);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+      padding: 8px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      font-weight: 800;
+      font-size: 0.98rem;
+      letter-spacing: -0.02em;
+      color: #f8fafc;
+      white-space: nowrap;
+    }
+
+    .brand-mark {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      background: rgba(56, 189, 248, 0.14);
+      border: 1px solid rgba(56, 189, 248, 0.55);
+      display: grid;
+      place-items: center;
+      color: var(--sky);
+      font-weight: 800;
+      font-size: 0.8rem;
+    }
+
+    .nav-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .nav-tab {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      font-size: 0.82rem;
+      font-weight: 700;
+      padding: 7px 13px;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      white-space: nowrap;
+    }
+
+    .nav-tab:hover {
+      color: var(--text);
+      border-color: var(--border-hi);
+      background: var(--card-2);
+    }
+
+    .nav-tab.active {
+      background: rgba(56, 189, 248, 0.14);
+      border-color: var(--cyan);
+      color: #f8fafc;
+      box-shadow: 0 0 0 1px rgba(34, 211, 238, 0.25) inset;
+    }
+
+    .nav-tab svg { width: 15px; height: 15px; flex-shrink: 0; }
+
+    .snap-pill {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      background: var(--card);
+      border: 1px solid var(--border);
+      padding: 4px 10px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    /* =========================================================================
+       MODULE SHELL & SHARED COMPONENTS
+       ========================================================================= */
+    .module { display: none; width: 100%; }
+    .module.active { display: block; }
+
+    .mod-wrap {
+      max-width: 1560px;
+      margin: 0 auto;
+      padding: 14px 16px 28px;
+    }
+
+    .page-head {
+      margin-bottom: 12px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .page-head h1 {
+      font-size: clamp(1.3rem, 2vw, 1.68rem);
+      font-weight: 800;
+      letter-spacing: -0.025em;
+      color: #f8fafc;
+    }
+    .page-head h1 .sky { color: var(--sky); }
+    .page-head p {
+      font-size: 0.86rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 13px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      box-shadow: var(--shadow);
+    }
+
+    .card-title {
+      font-size: 0.72rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 7px 11px;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      transition: all 0.14s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      white-space: nowrap;
+    }
+    .btn:hover:not(:disabled) { border-color: var(--border-hi); background: #18253d; }
+    .btn:disabled { opacity: 0.42; cursor: not-allowed; }
+    .btn.primary {
+      background: #0284c7;
+      border-color: var(--sky);
+      color: #fff;
+    }
+    .btn.primary:hover:not(:disabled) { background: #0369a1; }
+    .btn.emerald {
+      background: rgba(74, 222, 128, 0.14);
+      border-color: rgba(74, 222, 128, 0.5);
+      color: #86efac;
+    }
+    .btn.emerald:hover:not(:disabled) { background: rgba(74, 222, 128, 0.22); }
+    .btn.gold {
+      background: rgba(250, 204, 21, 0.12);
+      border-color: rgba(250, 204, 21, 0.5);
+      color: #fde047;
+    }
+    .btn.violet {
+      background: rgba(167, 139, 250, 0.14);
+      border-color: rgba(167, 139, 250, 0.5);
+      color: #ddd6fe;
+    }
+
+    .chip-row { display: flex; flex-wrap: wrap; gap: 6px; }
+    .chip {
+      background: var(--input-bg);
+      border: 1px solid var(--border);
+      color: #cbd5e1;
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 6px 10px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.14s ease;
+    }
+    .chip:hover { color: #fff; border-color: var(--border-hi); }
+    .chip.active {
+      background: rgba(56, 189, 248, 0.15);
+      border-color: var(--cyan);
+      color: #e0f2fe;
+      box-shadow: 0 0 0 1px rgba(34, 211, 238, 0.2) inset;
+    }
+
+    .chk {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.76rem;
+      color: #cbd5e1;
+      cursor: pointer;
+      user-select: none;
+    }
+    .chk input { accent-color: var(--cyan); cursor: pointer; width: 14px; height: 14px; }
+
+    .num-input {
+      width: 72px;
+      background: var(--input-bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      color: #f8fafc;
+      font-size: 0.84rem;
+      font-weight: 700;
+      padding: 5px 6px;
+      text-align: center;
+      outline: none;
+    }
+    .num-input:focus {
+      border-color: var(--cyan);
+      box-shadow: 0 0 0 2px rgba(34, 211, 238, 0.2);
+    }
+
+    /* =========================================================================
+       CUSTOM SLIDER (.cslider) — ZERO NATIVE RANGE INPUTS
+       ========================================================================= */
+    .cslider-wrap { display: flex; flex-direction: column; gap: 4px; }
+    .cslider-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.75rem;
+      color: #cbd5e1;
+      font-weight: 600;
+    }
+    .cslider-snap-badge {
+      font-size: 0.62rem;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      padding: 1px 6px;
+      border-radius: 999px;
+      background: rgba(250, 204, 21, 0.16);
+      border: 1px solid rgba(250, 204, 21, 0.75);
+      color: var(--gold);
+      opacity: 0;
+      transition: opacity 0.12s ease;
+    }
+    .cslider-snap-badge.lit { opacity: 1; }
+
+    .cslider-row { display: flex; align-items: center; gap: 10px; }
+    .cslider {
+      position: relative;
+      flex: 1;
+      height: 28px;
+      display: flex;
+      align-items: center;
+      cursor: pointer;
+      touch-action: none;
+      user-select: none;
+      outline: none;
+    }
+    .cslider-track {
+      position: relative;
+      width: 100%;
+      height: 6px;
+      border-radius: 999px;
+      background: #1e293b;
+    }
+    .cslider-fill {
+      position: absolute;
+      left: 0; top: 0; bottom: 0;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #0ea5e9, #22d3ee);
+      pointer-events: none;
+    }
+    .cslider-ticks { position: absolute; inset: 0; pointer-events: none; }
+    .cslider-tick {
+      position: absolute;
+      top: 50%;
+      width: 2px;
+      border-radius: 2px;
+      transform: translate(-50%, -50%);
+    }
+    .cslider-tick.major { height: 12px; background: rgba(226, 232, 240, 0.55); }
+    .cslider-tick.minor { height: 7px; background: rgba(148, 163, 184, 0.28); }
+    .cslider-thumb {
+      position: absolute;
+      top: 50%;
+      width: 17px;
+      height: 17px;
+      border-radius: 50%;
+      background: #e0f2fe;
+      border: 2.5px solid var(--sky);
+      transform: translate(-50%, -50%);
+      box-shadow: 0 0 10px rgba(56, 189, 248, 0.65);
+      pointer-events: none;
+      transition: transform 0.08s ease;
+    }
+    .cslider.dragging .cslider-thumb {
+      transform: translate(-50%, -50%) scale(1.18);
+      box-shadow: 0 0 0 6px rgba(56, 189, 248, 0.28);
+    }
+    .cslider.snapped .cslider-thumb {
+      border-color: var(--gold);
+      background: #fef9c3;
+      box-shadow: 0 0 10px rgba(250, 204, 21, 0.65);
+    }
+    .cslider-val {
+      min-width: 58px;
+      text-align: right;
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--sky);
+    }
+
+    /* =========================================================================
+       CANVAS STAGE & FLOATING HUD (image_2da5be.png)
+       ========================================================================= */
+    .stage-box {
+      position: relative;
+      width: 100%;
+      background: #06090f;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      touch-action: none;
+    }
+    .stage-box canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      cursor: grab;
+    }
+    .stage-box canvas:active { cursor: grabbing; }
+
+    .hud-tl {
+      position: absolute;
+      left: 12px;
+      top: 12px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      pointer-events: none;
+      max-width: calc(100% - 24px);
+    }
+
+    .hud-pill {
+      background: rgba(9, 14, 24, 0.88);
+      backdrop-filter: blur(6px);
+      border: 1px solid #263448;
+      color: #f1f5f9;
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 4px 11px;
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .hud-bl {
+      position: absolute;
+      left: 12px;
+      bottom: 12px;
+      background: rgba(9, 14, 24, 0.88);
+      backdrop-filter: blur(6px);
+      border: 1px solid #263448;
+      color: #e2e8f0;
+      font-size: 0.75rem;
+      font-weight: 600;
+      padding: 5px 11px;
+      border-radius: 999px;
+      pointer-events: none;
+    }
+
+    .hud-br {
+      position: absolute;
+      right: 12px;
+      bottom: 12px;
+      background: rgba(250, 204, 21, 0.1);
+      border: 1px solid rgba(250, 204, 21, 0.55);
+      color: var(--gold);
+      font-size: 0.74rem;
+      font-weight: 700;
+      padding: 4px 11px;
+      border-radius: 999px;
+      pointer-events: none;
+    }
+
+    .dot {
+      width: 8px; height: 8px; border-radius: 50%; display: inline-block; flex-shrink: 0;
+    }
+
+    /* =========================================================================
+       MODULE 1: GALLERY 2x2
+       ========================================================================= */
+    .gal-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.6fr) minmax(360px, 1fr);
+      gap: 14px;
+      align-items: start;
+    }
+    @media (max-width: 1040px) { .gal-grid { grid-template-columns: 1fr; } }
+
+    .gal-stage { aspect-ratio: 16 / 10; min-height: 430px; }
+
+    .preset-grid-2x4 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 7px;
+    }
+    .preset-btn {
+      background: var(--input-bg);
+      border: 1px solid var(--border);
+      color: #cbd5e1;
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 9px 11px;
+      border-radius: 9px;
+      text-align: left;
+      cursor: pointer;
+      transition: all 0.14s ease;
+    }
+    .preset-btn:hover { color: #fff; border-color: var(--border-hi); }
+    .preset-btn.active {
+      background: rgba(56, 189, 248, 0.12);
+      border-color: var(--sky);
+      color: #f8fafc;
+      font-weight: 700;
+      box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.28) inset;
+    }
+
+    /* Editable Matrix M Bracket Box */
+    .mat-editor-wrap {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      padding: 6px 0 2px;
+    }
+    .mat-label-m {
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: #cbd5e1;
+    }
+    .mat-bracket {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px 10px;
+      padding: 10px 14px;
+      border-left: 2.5px solid #64748b;
+      border-right: 2.5px solid #64748b;
+      border-radius: 10px;
+      background: #080d18;
+    }
+    .mat-inp {
+      width: 68px;
+      text-align: center;
+      font-size: 1rem;
+      font-weight: 700;
+      padding: 7px 6px;
+      border-radius: 8px;
+      outline: none;
+      background: #0b1420;
+    }
+    .mat-inp.col1 {
+      border: 1.5px solid rgba(74, 222, 128, 0.52);
+      color: var(--e1);
+    }
+    .mat-inp.col2 {
+      border: 1.5px solid rgba(248, 113, 113, 0.52);
+      color: var(--e2);
+    }
+    .mat-inp:focus { box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.3); }
+
+    .mat-legend {
+      display: flex;
+      justify-content: center;
+      gap: 16px;
+      font-size: 0.72rem;
+      color: var(--text-muted);
+    }
+
+    /* Live Properties Card (image_2da5be.png + image_2db87f.png) */
+    .prop-top-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    .prop-hero {
+      background: #080d18;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .prop-hero.det-box {
+      border-color: #2563eb;
+      box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.16) inset;
+    }
+    .prop-hero .lbl {
+      font-size: 0.64rem;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: #94a3b8;
+    }
+    .prop-hero .val {
+      font-size: 1.28rem;
+      font-weight: 800;
+      color: #f8fafc;
+      line-height: 1.2;
+    }
+    .prop-hero .sub { font-size: 0.72rem; color: #cbd5e1; }
+
+    .yn-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 7px;
+    }
+    .yn-row {
+      background: #080d18;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 7px 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      font-size: 0.75rem;
+      color: #cbd5e1;
+      font-weight: 600;
+    }
+    .yn-pill {
+      font-size: 0.64rem;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      padding: 2px 8px;
+      border-radius: 999px;
+      flex-shrink: 0;
+    }
+    .yn-pill.yes { background: #132e23; border: 1px solid #1f513c; color: #4ade80; }
+    .yn-pill.no { background: #33171d; border: 1px solid #612430; color: #f87171; }
+
+    .eigen-mono-box {
+      background: #080d18;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 8px 11px;
+      font-size: 0.75rem;
+      color: #e2e8f0;
+      line-height: 1.5;
+    }
+
+    .curiosity-box {
+      background: rgba(250, 204, 21, 0.06);
+      border: 1px solid rgba(250, 204, 21, 0.45);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 0.78rem;
+      color: #e2e8f0;
+      line-height: 1.5;
+    }
+    .curiosity-title {
+      color: var(--gold);
+      font-weight: 800;
+      font-size: 0.8rem;
+      margin-bottom: 4px;
+    }
+
+    .target-toggle {
+      display: inline-flex;
+      background: var(--input-bg);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 2px;
+      gap: 2px;
+    }
+    .target-toggle button {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 0.67rem;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 5px;
+      cursor: pointer;
+    }
+    .target-toggle button.active {
+      background: rgba(56, 189, 248, 0.2);
+      color: #f8fafc;
+    }
+
+    .history-chips {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 5px;
+      padding: 7px 10px;
+      background: var(--input-bg);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      min-height: 36px;
+    }
+    .h-chip {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+    .h-chip.active {
+      background: rgba(34, 211, 238, 0.16);
+      border-color: var(--cyan);
+      color: #f8fafc;
+    }
+
+    .u-trace-box {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      padding: 8px 10px;
+      background: rgba(250, 204, 21, 0.05);
+      border: 1px solid rgba(250, 204, 21, 0.32);
+      border-radius: 9px;
+    }
+    .u-trace-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 0.74rem;
+      color: var(--text-muted);
+      font-weight: 700;
+    }
+    .u-inp-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      color: var(--gold);
+    }
+    .u-inp {
+      width: 56px;
+      background: var(--input-bg);
+      border: 1px solid rgba(250, 204, 21, 0.45);
+      border-radius: 6px;
+      color: var(--gold);
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 2px 5px;
+      text-align: center;
+      outline: none;
+    }
+    .u-inp:focus {
+      border-color: var(--gold);
+      box-shadow: 0 0 0 2px rgba(250, 204, 21, 0.2);
+    }
+    .u-trace-steps {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 5px;
+      font-size: 0.74rem;
+    }
+    .u-step-chip {
+      background: var(--input-bg);
+      border: 1px solid var(--border);
+      color: #e2e8f0;
+      padding: 3px 8px;
+      border-radius: 6px;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .u-step-chip.active {
+      border-color: rgba(250, 204, 21, 0.65);
+      background: rgba(250, 204, 21, 0.12);
+      color: #fef08a;
+    }
+    .u-step-lbl { color: var(--text-muted); font-weight: 700; font-size: 0.69rem; }
+
+    .speed-strip {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      background: var(--input-bg);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 7px 10px;
+    }
+
+    .lorentz-mini {
+      display: grid;
+      grid-template-columns: 112px 1fr;
+      gap: 10px;
+      align-items: center;
+      background: var(--input-bg);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 8px;
+    }
+
+    /* =========================================================================
+       MODULE 2: DIAGONALIZACJA (1:1 z geometria_diagonalizacji_a_p_d_p.html)
+       ========================================================================= */
+
+    /* =========================
+       DESIGN TOKENS & RESET
+       ========================= */
+    #mod-diag {
+      --bg: #0b1020;
+      --bg-elevated: #12192e;
+      --bg-card: #151e36;
+      --bg-soft: #1a2442;
+      --border: #24304d;
+      --border-bright: #33456e;
+      --text: #e2e8f0;
+      --text-muted: #94a3b8;
+      --text-dim: #64748b;
+
+      --grid-ref: #1d2842;
+      --axis-ref: #3b4c73;
+      --blue: #38bdf8;
+      --teal: #2dd4bf;
+      --coral: #fb7185;
+      --indigo: #6366f1;
+      --gold: #facc15;
+      --green: #34d399;
+      --red: #f87171;
+    
+      background: var(--bg);
+      color: var(--text);
+      min-height: calc(100vh - 49px);
+    }
+
+    #mod-diag .mono {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+    }
+
+    #mod-diag .app {
+      max-width: 1380px;
+      margin: 0 auto;
+      padding: 16px 18px 28px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    /* =========================
+       HEADER
+       ========================= */
+    #mod-diag .header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 4px;
+    }
+
+    #mod-diag .title-wrap h1 {
+      font-size: clamp(1.35rem, 2.5vw, 1.9rem);
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: #f8fafc;
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    #mod-diag .title-eq {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: linear-gradient(135deg, rgba(45, 212, 191, 0.14), rgba(56, 189, 248, 0.14));
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      padding: 2px 10px;
+      border-radius: 10px;
+      font-size: 0.92em;
+    }
+
+    #mod-diag .c-blue { color: var(--blue); }
+    #mod-diag .c-teal { color: var(--teal); }
+    #mod-diag .c-coral { color: var(--coral); }
+    #mod-diag .c-gold { color: var(--gold); }
+    #mod-diag .c-indigo { color: #a5b4fc; }
+    #mod-diag .c-green { color: var(--green); }
+    #mod-diag .c-red { color: var(--red); }
+
+    #mod-diag .subtitle {
+      color: var(--text-muted);
+      font-size: 0.92rem;
+      margin-top: 4px;
+    }
+
+    #mod-diag .power-switch {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      padding: 4px;
+      border-radius: 12px;
+    }
+
+    #mod-diag .power-label {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      padding: 0 8px 0 6px;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+    }
+
+    #mod-diag .power-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-weight: 600;
+      font-size: 0.85rem;
+      padding: 6px 12px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    #mod-diag .power-btn:hover {
+      color: var(--text);
+      background: rgba(255, 255, 255, 0.05);
+    }
+
+    #mod-diag .power-btn.active {
+      background: #2563eb;
+      color: #fff;
+      box-shadow: 0 2px 10px rgba(37, 99, 235, 0.35);
+    }
+
+    /* =========================
+       PRESET BAR
+       ========================= */
+    #mod-diag .preset-panel {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    #mod-diag .preset-buttons {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    #mod-diag .preset-btn {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      font-size: 0.84rem;
+      font-weight: 600;
+      padding: 8px 13px;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: all 0.18s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    #mod-diag .preset-btn:hover {
+      border-color: var(--border-bright);
+      color: var(--text);
+      transform: translateY(-1px);
+    }
+
+    #mod-diag .preset-btn.active {
+      background: rgba(56, 189, 248, 0.13);
+      border-color: rgba(56, 189, 248, 0.65);
+      color: #f8fafc;
+      box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.15) inset;
+    }
+
+    #mod-diag .preset-desc {
+      font-size: 0.88rem;
+      color: #cbd5e1;
+      padding: 2px 4px 0;
+    }
+
+    /* =========================
+       CANVAS GRID
+       ========================= */
+    #mod-diag .canvas-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+
+    @media (max-width: 900px) {
+      #mod-diag .canvas-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    #mod-diag .canvas-card {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      position: relative;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.28);
+    }
+
+    #mod-diag .canvas-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+      min-height: 44px;
+    }
+
+    #mod-diag .canvas-title {
+      font-size: 1rem;
+      font-weight: 700;
+      color: #f1f5f9;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    #mod-diag .canvas-sub {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    #mod-diag .phase-pills {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-shrink: 0;
+    }
+
+    #mod-diag .phase-pill {
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      color: var(--text-dim);
+      transition: all 0.18s ease;
+    }
+
+    #mod-diag .phase-pill.active-p1 {
+      background: rgba(45, 212, 191, 0.18);
+      border-color: var(--teal);
+      color: var(--teal);
+      box-shadow: 0 0 12px rgba(45, 212, 191, 0.25);
+    }
+
+    #mod-diag .phase-pill.active-p2 {
+      background: rgba(250, 204, 21, 0.18);
+      border-color: var(--gold);
+      color: var(--gold);
+      box-shadow: 0 0 12px rgba(250, 204, 21, 0.22);
+    }
+
+    #mod-diag .phase-pill.active-p3 {
+      background: rgba(251, 113, 133, 0.18);
+      border-color: var(--coral);
+      color: var(--coral);
+      box-shadow: 0 0 12px rgba(251, 113, 133, 0.25);
+    }
+
+    #mod-diag .canvas-stage {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      background: #0a0f1d;
+      border: 1px solid #1e2944;
+      border-radius: 12px;
+      overflow: hidden;
+      touch-action: none;
+    }
+
+    #mod-diag canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      cursor: grab;
+    }
+
+    #mod-diag canvas:active {
+      cursor: grabbing;
+    }
+
+    #mod-diag .badge-overlay {
+      position: absolute;
+      left: 10px;
+      bottom: 10px;
+      background: rgba(11, 16, 32, 0.86);
+      backdrop-filter: blur(6px);
+      border: 1px solid var(--border-bright);
+      color: var(--text);
+      font-size: 0.76rem;
+      font-weight: 600;
+      padding: 5px 10px;
+      border-radius: 9px;
+      pointer-events: none;
+      max-width: calc(100% - 20px);
+    }
+
+    #mod-diag .drag-hint {
+      position: absolute;
+      right: 10px;
+      top: 10px;
+      background: rgba(250, 204, 21, 0.12);
+      border: 1px solid rgba(250, 204, 21, 0.38);
+      color: #fde047;
+      font-size: 0.72rem;
+      font-weight: 600;
+      padding: 4px 8px;
+      border-radius: 8px;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+    }
+
+    #mod-diag .match-badge {
+      position: absolute;
+      left: 50%;
+      top: 10px;
+      transform: translateX(-50%) scale(0.92);
+      background: rgba(16, 185, 129, 0.18);
+      border: 1px solid rgba(52, 211, 153, 0.65);
+      color: #6ee7b7;
+      font-size: 0.76rem;
+      font-weight: 700;
+      padding: 4px 11px;
+      border-radius: 999px;
+      pointer-events: none;
+      opacity: 0;
+      transition: all 0.22s ease;
+      white-space: nowrap;
+      backdrop-filter: blur(6px);
+    }
+
+    #mod-diag .match-badge.show {
+      opacity: 1;
+      transform: translateX(-50%) scale(1);
+    }
+
+    /* =========================
+       CONTROLS BAR
+       ========================= */
+    #mod-diag .controls-panel {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    #mod-diag .playback-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    #mod-diag .btn-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+
+    #mod-diag .ctrl-btn {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-size: 0.82rem;
+      font-weight: 600;
+      padding: 7px 12px;
+      border-radius: 9px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    #mod-diag .ctrl-btn:hover {
+      background: var(--bg-soft);
+      border-color: var(--border-bright);
+    }
+
+    #mod-diag .ctrl-btn.primary {
+      background: linear-gradient(135deg, #0ea5e9, #2563eb);
+      border-color: #38bdf8;
+      color: #fff;
+      min-width: 118px;
+      justify-content: center;
+      box-shadow: 0 3px 12px rgba(14, 165, 233, 0.3);
+    }
+
+    #mod-diag .ctrl-btn.primary:hover {
+      filter: brightness(1.08);
+    }
+
+    #mod-diag .speed-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    #mod-diag .speed-btn {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 5px 9px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+
+    #mod-diag .speed-btn.active {
+      background: rgba(99, 102, 241, 0.2);
+      border-color: #818cf8;
+      color: #e0e7ff;
+    }
+
+    #mod-diag .slider-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    #mod-diag .slider-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    #mod-diag .slider-row input[type="range"] {
+      flex: 1;
+      -webkit-appearance: none;
+      appearance: none;
+      height: 7px;
+      border-radius: 999px;
+      background: linear-gradient(90deg,
+        rgba(45, 212, 191, 0.55) 0%,
+        rgba(45, 212, 191, 0.55) 33.33%,
+        rgba(250, 204, 21, 0.55) 33.33%,
+        rgba(250, 204, 21, 0.55) 66.66%,
+        rgba(251, 113, 133, 0.55) 66.66%,
+        rgba(251, 113, 133, 0.55) 100%
+      );
+      outline: none;
+      cursor: pointer;
+    }
+
+    #mod-diag .slider-row input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #f8fafc;
+      border: 2.5px solid #38bdf8;
+      box-shadow: 0 0 0 4px rgba(56, 189, 248, 0.22);
+      cursor: pointer;
+    }
+
+    #mod-diag .slider-row input[type="range"]::-moz-range-thumb {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #f8fafc;
+      border: 2.5px solid #38bdf8;
+      box-shadow: 0 0 0 4px rgba(56, 189, 248, 0.22);
+      cursor: pointer;
+    }
+
+    #mod-diag .t-readout {
+      min-width: 74px;
+      text-align: right;
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: var(--blue);
+    }
+
+    #mod-diag .slider-ticks {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      padding: 0 2px;
+      margin-right: 86px;
+    }
+
+    #mod-diag .slider-ticks span {
+      display: flex;
+      justify-content: space-between;
+    }
+
+    #mod-diag .tick-label {
+      font-weight: 600;
+      text-align: center;
+      width: 100%;
+    }
+
+    #mod-diag .toggles-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      padding-top: 2px;
+      border-top: 1px solid rgba(36, 48, 77, 0.7);
+    }
+
+    #mod-diag .toggle-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 0.8rem;
+      color: #cbd5e1;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    #mod-diag .toggle-item input {
+      accent-color: #38bdf8;
+      width: 15px;
+      height: 15px;
+      cursor: pointer;
+    }
+
+    /* =========================
+       EQUATION & READOUT PANEL
+       ========================= */
+    #mod-diag .readout-grid {
+      display: grid;
+      grid-template-columns: 1.25fr 1fr;
+      gap: 14px;
+    }
+
+    @media (max-width: 980px) {
+      #mod-diag .readout-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    #mod-diag .info-card {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    #mod-diag .card-title {
+      font-size: 0.82rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      font-weight: 700;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    #mod-diag .eq-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      padding: 8px 4px;
+    }
+
+    #mod-diag .mat-block {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 5px;
+      padding: 8px 10px;
+      border-radius: 12px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      transition: all 0.2s ease;
+    }
+
+    #mod-diag .mat-block.active-p1 {
+      border-color: var(--teal);
+      background: rgba(45, 212, 191, 0.08);
+      box-shadow: 0 0 18px rgba(45, 212, 191, 0.16);
+      transform: translateY(-2px);
+    }
+
+    #mod-diag .mat-block.active-p2 {
+      border-color: var(--gold);
+      background: rgba(250, 204, 21, 0.08);
+      box-shadow: 0 0 18px rgba(250, 204, 21, 0.16);
+      transform: translateY(-2px);
+    }
+
+    #mod-diag .mat-block.active-p3 {
+      border-color: var(--coral);
+      background: rgba(251, 113, 133, 0.08);
+      box-shadow: 0 0 18px rgba(251, 113, 133, 0.16);
+      transform: translateY(-2px);
+    }
+
+    #mod-diag .mat-name {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    #mod-diag .mat-wrap {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    #mod-diag .mat-factor {
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    #mod-diag .matrix {
+      display: grid;
+      grid-template-columns: repeat(2, auto);
+      gap: 4px 12px;
+      padding: 5px 10px;
+      border-left: 2px solid #64748b;
+      border-right: 2px solid #64748b;
+      border-radius: 5px;
+      font-size: 0.9rem;
+      text-align: right;
+      min-width: 68px;
+    }
+
+    #mod-diag .eq-op {
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: var(--text-dim);
+    }
+
+    #mod-diag .det-strip {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 12px;
+      font-size: 0.82rem;
+    }
+
+    #mod-diag .det-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-weight: 600;
+    }
+
+    #mod-diag .swatch {
+      width: 10px;
+      height: 10px;
+      border-radius: 3px;
+      display: inline-block;
+    }
+
+    #mod-diag .trace-list {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      font-size: 0.84rem;
+    }
+
+    #mod-diag .trace-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 7px 10px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+    }
+
+    #mod-diag .trace-item.active-p1 { border-color: rgba(45, 212, 191, 0.7); background: rgba(45, 212, 191, 0.08); }
+    #mod-diag .trace-item.active-p2 { border-color: rgba(250, 204, 21, 0.7); background: rgba(250, 204, 21, 0.08); }
+    #mod-diag .trace-item.active-p3 { border-color: rgba(251, 113, 133, 0.7); background: rgba(251, 113, 133, 0.08); }
+
+    #mod-diag .trace-label {
+      color: var(--text-muted);
+      font-size: 0.8rem;
+    }
+
+    #mod-diag .trace-val {
+      font-weight: 700;
+      color: #f8fafc;
+      white-space: nowrap;
+    }
+
+    #mod-diag .u-quick {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+
+    #mod-diag .u-btn {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      color: #fde047;
+      font-size: 0.75rem;
+      font-weight: 600;
+      padding: 4px 8px;
+      border-radius: 7px;
+      cursor: pointer;
+    }
+
+    #mod-diag .u-btn:hover {
+      border-color: rgba(250, 204, 21, 0.65);
+      background: rgba(250, 204, 21, 0.1);
+    }
+
+    #mod-diag .small-note {
+      font-size: 0.76rem;
+      color: var(--text-dim);
+      line-height: 1.4;
+    }
+
+    #mod-diag .preset-btn.gal-link {
+      border-color: rgba(167, 139, 250, 0.55);
+      color: #ddd6fe;
+    }
+    #mod-diag .preset-btn.gal-link.active {
+      background: rgba(167, 139, 250, 0.2);
+      border-color: #a78bfa;
+      color: #ffffff;
+      box-shadow: 0 0 0 1px rgba(167, 139, 250, 0.25) inset;
+    }
+    #mod-diag .u-btn:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+    #mod-diag .nondiag-banner {
+      background: rgba(251, 113, 133, 0.1);
+      border: 1px solid rgba(251, 113, 133, 0.45);
+      color: #fecdd3;
+      border-radius: 10px;
+      padding: 8px 12px;
+      font-size: 0.82rem;
+      line-height: 1.45;
+      max-width: 440px;
+    }
+
+    .mat-br-sm {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(44px, auto));
+      gap: 3px 10px;
+      padding: 4px 8px;
+      border-left: 2px solid #64748b;
+      border-right: 2px solid #64748b;
+      border-radius: 5px;
+      text-align: center;
+      font-size: 0.84rem;
+      font-weight: 700;
+    }
+
+    /* =========================================================================
+       MODULE 3: LORENTZ
+       ========================================================================= */
+    .lor-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.65fr) minmax(350px, 1fr);
+      gap: 14px;
+      align-items: start;
+    }
+    @media (max-width: 1020px) { .lor-grid { grid-template-columns: 1fr; } }
+    .phys-strip { height: 112px; }
+    .mink-stage { aspect-ratio: 5 / 4; min-height: 420px; }
+
+    .coord-table { width: 100%; border-collapse: collapse; font-size: 0.77rem; }
+    .coord-table th {
+      color: var(--text-muted);
+      font-size: 0.67rem;
+      text-transform: uppercase;
+      padding: 4px;
+      border-bottom: 1px solid var(--border);
+      text-align: right;
+    }
+    .coord-table th:first-child, .coord-table td:first-child { text-align: left; }
+    .coord-table td {
+      padding: 5px 4px;
+      border-bottom: 1px solid rgba(30, 41, 59, 0.6);
+      text-align: right;
+    }
+  </style>
+</head>
+<body>
+  <!-- =====================================================================
+       TOP NAVIGATION
+       ===================================================================== -->
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark mono">ℝ²</div>
+      <div>Laboratorium Algebry Liniowej <span class="c-sky">ℝ²</span></div>
+    </div>
+
+    <nav class="nav-tabs" id="mainNav" aria-label="Moduły laboratorium">
+      <button class="nav-tab active" data-mod="gallery" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></svg>
+        Galeria macierzy 2×2
+      </button>
+      <button class="nav-tab" data-mod="diag" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20L20 4M4 4h6v6M14 20h6v-6"/></svg>
+        Diagonalizacja (A = P·D·P⁻¹)
+      </button>
+      <button class="nav-tab" data-mod="lorentz" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v20M2 12h20M4.5 4.5l15 15M19.5 4.5l-15 15"/></svg>
+        Transformacja Lorentza (Czasoprzestrzeń)
+      </button>
+    </nav>
+
+    <div class="snap-pill">🧲 Snap aktywny · <strong>Shift</strong> wyłącza</div>
+  </header>
+
+  <!-- =====================================================================
+       MODULE 1: GALERIA MACIERZY 2×2 W ℝ²
+       ===================================================================== -->
+  <section class="module active" id="mod-gallery">
+    <div class="mod-wrap">
+      <div class="page-head">
+        <div>
+          <h1>Galeria macierzy <span class="sky">2×2</span> w ℝ²</h1>
+          <p>Zobacz, jak obraca się, ścina, odbija, ściska i spłaszcza cała płaszczyzna.</p>
+        </div>
+      </div>
+
+      <div class="gal-grid">
+        <!-- LEFT COLUMN: CANVAS + CONTROLS -->
+        <div style="display:flex; flex-direction:column; gap:10px;">
+          <div class="card" style="padding:10px;">
+            <div class="stage-box gal-stage" id="galStage">
+              <canvas id="galCanvas"></canvas>
+              <div class="hud-tl">
+                <span class="hud-pill mono"><span class="dot" style="background:var(--e1)"></span>e₁ → (<span id="galHudI">0, 1</span>)</span>
+                <span class="hud-pill mono"><span class="dot" style="background:var(--e2)"></span>e₂ → (<span id="galHudJ">-1, 0</span>)</span>
+                <span class="hud-pill mono" id="galHudDet">det = 1</span>
+                <span class="hud-pill mono" style="border-color:rgba(250,204,21,0.45);"><span class="dot" style="background:var(--gold)"></span>u: (<span id="galHudU0">1.5, 1</span>) → (<span id="galHudU" class="c-gold">-1, 1.5</span>)</span>
+              </div>
+              <div class="hud-bl mono" id="galHudBottom">t = 100% — po przekształceniu (M^1)</div>
+              <div class="hud-br">Przeciągnij złoty wektor u</div>
+            </div>
+          </div>
+
+          <div class="card" style="gap:9px;">
+            <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:7px;">
+              <div style="display:flex; flex-wrap:wrap; gap:6px;">
+                <button class="btn primary" id="galAnimBtn" type="button">↻ Odtwórz</button>
+                <button class="btn" id="galResetT0Btn" type="button">Resetuj (t=0)</button>
+                <button class="btn" id="galUndoBtn" type="button" title="Skrót: Ctrl+Z">◀ Cofnij krok (k−1)</button>
+                <button class="btn emerald" id="galApplyBtn" type="button">Zastosuj ponownie (×M) ▶</button>
+                <button class="btn gold" id="galInvBtn" type="button">M⁻¹ Odwróć</button>
+                <button class="btn" id="galResetBtn" type="button">↺ Reset (I)</button>
+                <button class="btn" id="galClearTrailBtn" type="button">Wyczyść ślad</button>
+              </div>
+              <span class="hud-pill mono c-cyan" id="galPowPill" style="border-color:rgba(34,211,238,0.4);">Potęga: M^1</span>
+            </div>
+
+            <div id="galScrubMount"></div>
+
+            <div class="speed-strip">
+              <div id="galSpeedMount" style="flex:1; min-width:170px;"></div>
+              <div class="chip-row" id="galSpeedChips">
+                <button class="chip mono" data-spd="0.25" type="button">0.25×</button>
+                <button class="chip mono" data-spd="0.5" type="button">0.5×</button>
+                <button class="chip mono active" data-spd="1" type="button">1×</button>
+                <button class="chip mono" data-spd="1.5" type="button">1.5×</button>
+                <button class="chip mono" data-spd="2" type="button">2×</button>
+                <button class="chip mono" data-spd="3" type="button">3×</button>
+              </div>
+              <button class="btn" id="galLoopBtn" type="button">🔁 Pętla</button>
+            </div>
+
+            <div class="history-chips" id="galHistoryChips" aria-label="Ścieżka składania przekształceń"></div>
+
+            <div class="u-trace-box" id="galUTraceBox">
+              <div class="u-trace-head">
+                <div class="u-inp-group mono">
+                  <span>Wektor u = (</span>
+                  <input class="u-inp mono" id="galUInpX" type="number" step="0.25" value="1.5" aria-label="Współrzędna x wektora u" />
+                  <span>,</span>
+                  <input class="u-inp mono" id="galUInpY" type="number" step="0.25" value="1" aria-label="Współrzędna y wektora u" />
+                  <span>)</span>
+                </div>
+                <span class="mono c-gold" id="galUNowLbl">teraz (t=100%): (-1, 1.5)</span>
+              </div>
+              <div class="u-trace-steps mono" id="galUTraceSteps" aria-label="Współrzędne wektora u po kolejnych przekształceniach"></div>
+            </div>
+
+            <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px; border-top:1px solid var(--border); padding-top:8px;">
+              <div style="display:flex; flex-wrap:wrap; gap:12px;">
+                <label class="chk"><input type="checkbox" id="galChkGhosts" checked /> Ślad (duchy M^k)</label>
+                <label class="chk"><input type="checkbox" id="galChkTrail" checked /> Ścieżka u</label>
+                <label class="chk"><input type="checkbox" id="galChkGrid" checked /> Siatka przekształcona</label>
+                <label class="chk"><input type="checkbox" id="galChkCircle" checked /> Okrąg jednostkowy</label>
+                <label class="chk"><input type="checkbox" id="galChkEigen" checked /> Proste własne</label>
+              </div>
+              <button class="btn violet" id="galSendDiagBtn" type="button">Analizuj w Diagonalizacji →</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- RIGHT COLUMN: PRESETS, MATRIX M, LIVE PROPERTIES, CURIOSITY -->
+        <div style="display:flex; flex-direction:column; gap:12px;">
+          <!-- 1. Classic matrix selector -->
+          <div class="card">
+            <div class="card-title"><span>Wybierz klasyczną macierz</span></div>
+            <div class="preset-grid-2x4" id="galPresetRow">
+              <button class="preset-btn active" data-preset="rot90" type="button">Obrót 90° (jak i)</button>
+              <button class="preset-btn" data-preset="rot" type="button">Obrót o kąt θ</button>
+              <button class="preset-btn" data-preset="shear" type="button">Ścinanie (shear)</button>
+              <button class="preset-btn" data-preset="reflect" type="button">Odbicie lustrzane</button>
+              <button class="preset-btn" data-preset="proj" type="button">Rzut (1 jedynka!)</button>
+              <button class="preset-btn" data-preset="squeeze" type="button">Ścisk (zachowuje pole)</button>
+              <button class="preset-btn" data-preset="spiral" type="button">Spirala (a + bi)</button>
+              <button class="preset-btn" data-preset="custom" type="button">Własna macierz</button>
+            </div>
+            <div id="galParamMount" style="display:flex; flex-direction:column; gap:9px; margin-top:2px;"></div>
+          </div>
+
+          <!-- 2. Matrix M editor -->
+          <div class="card">
+            <div class="card-title">
+              <span>Macierz przekształcenia M</span>
+              <span style="text-transform:none; letter-spacing:0; color:var(--text-dim); font-weight:600;">Edytuj dowolną liczbę</span>
+            </div>
+            <div class="mat-editor-wrap">
+              <span class="mat-label-m mono">M =</span>
+              <div class="mat-bracket">
+                <input class="mat-inp col1 mono" id="mInp00" type="number" step="0.25" value="0" />
+                <input class="mat-inp col2 mono" id="mInp01" type="number" step="0.25" value="-1" />
+                <input class="mat-inp col1 mono" id="mInp10" type="number" step="0.25" value="1" />
+                <input class="mat-inp col2 mono" id="mInp11" type="number" step="0.25" value="0" />
+              </div>
+            </div>
+            <div class="mat-legend">
+              <span><span class="dot" style="background:var(--e1); margin-right:5px;"></span>kolumna 1: obraz e₁</span>
+              <span><span class="dot" style="background:var(--e2); margin-right:5px;"></span>kolumna 2: obraz e₂</span>
+            </div>
+            <div class="mono c-sky" id="galExactRow" style="text-align:center; font-size:0.75rem; min-height:1em;"></div>
+          </div>
+
+          <!-- 3. Live Properties -->
+          <div class="card">
+            <div class="card-title">
+              <span>Własności na żywo <span class="mono c-cyan" id="galPropsTargetLbl">(dla M)</span></span>
+              <div class="target-toggle" id="galPropsToggle">
+                <button type="button" class="active" data-t="M">M</button>
+                <button type="button" data-t="C">M_razem</button>
+              </div>
+            </div>
+
+            <div class="prop-top-grid">
+              <div class="prop-hero det-box">
+                <span class="lbl">Wyznacznik det(M)</span>
+                <span class="val mono" id="galValDet">1</span>
+                <span class="sub" id="galSubDet">zachowuje orientację</span>
+              </div>
+              <div class="prop-hero">
+                <span class="lbl">Ślad tr(M)</span>
+                <span class="val mono" id="galValTr">0</span>
+                <span class="sub mono">a + d</span>
+              </div>
+            </div>
+
+            <div class="yn-grid" id="galYnGrid"></div>
+
+            <div class="eigen-mono-box mono">
+              <div id="galEigenText"></div>
+              <div style="font-size:0.71rem; color:var(--text-muted); margin-top:3px;" id="galRankLine"></div>
+            </div>
+          </div>
+
+          <!-- 4. What is happening? + Curiosity -->
+          <div class="card">
+            <div class="card-title" style="text-transform:none; letter-spacing:0; font-size:0.96rem; color:#f8fafc;">
+              <span>Co tu się dzieje?</span>
+            </div>
+            <p id="galWhatText" style="font-size:0.81rem; color:#cbd5e1; line-height:1.52;"></p>
+            <div class="curiosity-box">
+              <div class="curiosity-title">Ciekawostka do pokazania znajomym</div>
+              <div id="galCuriosityText"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =====================================================================
+       MODULE 2: DIAGONALIZACJA (1:1 z geometria_diagonalizacji_a_p_d_p.html)
+       ===================================================================== -->
+  <section class="module" id="mod-diag">
+  <div class="app">
+    <!-- HEADER -->
+    <header class="header">
+      <div class="title-wrap">
+        <h1>
+          Geometria diagonalizacji:
+          <span class="title-eq mono" id="headerEq">
+            <span class="c-blue">A</span> =
+            <span class="c-coral">P</span> ·
+            <span class="c-gold">D</span> ·
+            <span class="c-teal">P⁻¹</span>
+          </span>
+        </h1>
+        <p class="subtitle">
+          Zamiast jednego „pomieszanego” przekształcenia <strong class="c-blue">A</strong>, przejdź przez bazę własną:
+          <strong class="c-teal">P⁻¹</strong> prostuje osie → <strong class="c-gold">D</strong> banalnie skaluje → <strong class="c-coral">P</strong> wraca do pierwotnych kątów.
+        </p>
+      </div>
+
+      <div class="power-switch" role="group" aria-label="Potęga przekształcenia">
+        <span class="power-label">Potęga k:</span>
+        <button class="power-btn active" id="pow1Btn" type="button">k = 1 (A)</button>
+        <button class="power-btn" id="pow2Btn" type="button">k = 2 (A²)</button>
+      </div>
+    </header>
+
+    <!-- PRESETS -->
+    <section class="preset-panel">
+      <div class="preset-buttons" id="presetButtons"></div>
+      <div class="preset-desc" id="presetDesc"></div>
+    </section>
+
+    <!-- DUAL CANVASES -->
+    <section class="canvas-grid">
+      <!-- LEFT: Direct A -->
+      <div class="canvas-card">
+        <div class="canvas-head">
+          <div>
+            <div class="canvas-title">
+              <span class="c-blue" id="leftTitle">Bezpośrednio: A</span>
+            </div>
+            <div class="canvas-sub">Wygląda na jedno pomieszane przekształcenie w układzie (x, y)</div>
+          </div>
+          <div class="phase-pills">
+            <span class="phase-pill mono" id="leftDetPill">det = 3</span>
+          </div>
+        </div>
+        <div class="canvas-stage" id="leftStage">
+          <canvas id="leftCanvas"></canvas>
+          <div class="drag-hint" id="leftDragHint">Przeciągnij złoty wektor u</div>
+          <div class="badge-overlay" id="leftBadge">t = 0.00 — macierz jednostkowa I</div>
+        </div>
+      </div>
+
+      <!-- RIGHT: Factorized P D P^-1 -->
+      <div class="canvas-card">
+        <div class="canvas-head">
+          <div>
+            <div class="canvas-title">
+              <span id="rightTitle">Przez diagonalizację: <span class="c-coral">P</span> · <span class="c-gold">D</span> · <span class="c-teal">P⁻¹</span></span>
+            </div>
+            <div class="canvas-sub">Kolejność działania na wektorze (od prawej do lewej): P⁻¹ → D → P</div>
+          </div>
+          <div class="phase-pills">
+            <span class="phase-pill" id="pillP1">1. P⁻¹</span>
+            <span class="phase-pill" id="pillP2">2. D</span>
+            <span class="phase-pill" id="pillP3">3. P</span>
+          </div>
+        </div>
+        <div class="canvas-stage" id="rightStage">
+          <canvas id="rightCanvas"></canvas>
+          <div class="match-badge" id="matchBadge">✓ Ten sam wynik końcowy! Au = PDP⁻¹u</div>
+          <div class="badge-overlay" id="rightBadge">Krok 1: P⁻¹ — wyprostuj osie własne na osie x, y</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CONTROLS -->
+    <section class="controls-panel">
+      <div class="playback-row">
+        <div class="btn-group">
+          <button class="ctrl-btn primary" id="playBtn" type="button">❚❚ Pauza</button>
+          <button class="ctrl-btn" id="resetBtn" type="button">Reset (t=0)</button>
+          <button class="ctrl-btn" id="step1Btn" type="button">Krok 1 (t=⅓)</button>
+          <button class="ctrl-btn" id="step2Btn" type="button">Krok 2 (t=⅔)</button>
+          <button class="ctrl-btn" id="endBtn" type="button">Koniec (t=1)</button>
+        </div>
+
+        <div class="speed-group">
+          <span>Prędkość:</span>
+          <button class="speed-btn" data-speed="0.5" type="button">0.5×</button>
+          <button class="speed-btn active" data-speed="1" type="button">1×</button>
+          <button class="speed-btn" data-speed="1.5" type="button">1.5×</button>
+        </div>
+      </div>
+
+      <div class="slider-wrap">
+        <div class="slider-row">
+          <input type="range" id="tSlider" min="0" max="1" step="0.001" value="0" aria-label="Postęp animacji t" />
+          <div class="t-readout mono" id="tReadout">t = 0.00</div>
+        </div>
+        <div class="slider-ticks">
+          <span><span class="tick-label c-teal">⅓ · P⁻¹ (prostowanie)</span></span>
+          <span><span class="tick-label c-gold">⅔ · D (skalowanie)</span></span>
+          <span><span class="tick-label c-coral">1 · P (powrót)</span></span>
+        </div>
+      </div>
+
+      <div class="toggles-row">
+        <label class="toggle-item">
+          <input type="checkbox" id="chkEigenGrid" checked />
+          <span>Siatka własna (<span class="c-teal">v₁</span>, <span class="c-coral">v₂</span>)</span>
+        </label>
+        <label class="toggle-item">
+          <input type="checkbox" id="chkStdGrid" checked />
+          <span>Siatka standardowa (e₁, e₂)</span>
+        </label>
+        <label class="toggle-item">
+          <input type="checkbox" id="chkUnitSquare" checked />
+          <span>Kwadrat jednostkowy (pole = det)</span>
+        </label>
+        <label class="toggle-item">
+          <input type="checkbox" id="chkTestVec" checked />
+          <span>Wektor testowy <span class="c-gold">u</span></span>
+        </label>
+      </div>
+    </section>
+
+    <!-- EQUATION & TEST VECTOR READOUT -->
+    <section class="readout-grid">
+      <!-- Matrix equation -->
+      <div class="info-card">
+        <div class="card-title">
+          <span>Równanie macierzowe</span>
+          <span class="mono" id="eigenInfo">λ₁ = 3, λ₂ = 1</span>
+        </div>
+
+        <div class="eq-row" id="eqRow">
+          <!-- Populated dynamically -->
+        </div>
+
+        <div class="det-strip">
+          <div class="det-pill">
+            <span class="swatch" style="background: var(--indigo);"></span>
+            <span>docelowe pole: <strong class="mono" id="detTarget">det = 3</strong></span>
+          </div>
+          <div class="det-pill">
+            <span>teraz (lewy): <strong class="mono c-blue" id="detLeft">1.00</strong></span>
+          </div>
+          <div class="det-pill">
+            <span>teraz (prawy): <strong class="mono c-green" id="detRight">1.00</strong></span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Test vector trace -->
+      <div class="info-card">
+        <div class="card-title">
+          <span>Ślad wektora testowego <span class="c-gold">u</span></span>
+          <div class="u-quick">
+            <button class="u-btn mono" data-u="1,0" type="button">(1,0)</button>
+            <button class="u-btn mono" data-u="0,1" type="button">(0,1)</button>
+            <button class="u-btn mono" data-u="2,1" type="button">(2,1)</button>
+            <button class="u-btn mono" data-u="1,2" type="button">(1,2)</button>
+            <button class="u-btn mono" id="uV1Btn" type="button">u = v₁</button>
+          </div>
+        </div>
+
+        <div class="trace-list">
+          <div class="trace-item" id="traceStart">
+            <span class="trace-label">Start: <strong class="c-gold">u</strong></span>
+            <span class="trace-val mono" id="valU">(1, 0)</span>
+          </div>
+          <div class="trace-item" id="traceP1">
+            <span class="trace-label">Po <strong class="c-teal">P⁻¹</strong> (współrzędne [u]<sub>B</sub>):</span>
+            <span class="trace-val mono" id="valP1">(0.5, -0.5)</span>
+          </div>
+          <div class="trace-item" id="traceP2">
+            <span class="trace-label">Po <strong class="c-gold">D</strong> (przeskalowane):</span>
+            <span class="trace-val mono" id="valP2">(1.5, -0.5)</span>
+          </div>
+          <div class="trace-item" id="traceP3">
+            <span class="trace-label">Wynik <strong class="c-blue" id="outLabel">Au = PDP⁻¹u</strong>:</span>
+            <span class="trace-val mono c-green" id="valP3">(2, 1)</span>
+          </div>
+        </div>
+
+        <p class="small-note" id="comboNote">
+          Rozkład w bazie własnej: <strong>u</strong> = 0.5·<span class="c-teal">v₁</span> − 0.5·<span class="c-coral">v₂</span>.
+          Spróbuj kliknąć <strong>u = v₁</strong> — zobaczysz, że wektor własny nigdy nie schodzi ze swojej prostej!
+        </p>
+      </div>
+    </section>
+  </div>
+  </section>
+
+  <!-- =====================================================================
+       MODULE 3: TRANSFORMACJA LORENTZA (CZASOPRZESTRZEŃ)
+       ===================================================================== -->
+  <section class="module" id="mod-lorentz">
+    <div class="mod-wrap">
+      <div class="page-head">
+        <div>
+          <h1>Transformacja <span class="sky">Lorentza</span>: Czasoprzestrzeń (x, ct)</h1>
+          <p>To samo zdarzenie E w dwóch bazach — Stacji S i Rakiety S' — bez ruszania stożka światła ±45°.</p>
+        </div>
+      </div>
+
+      <div class="lor-grid">
+        <div style="display:flex; flex-direction:column; gap:10px;">
+          <div class="card" style="padding:10px;">
+            <div class="card-title" style="margin-bottom:2px;">
+              <span>Podgląd fizyczny 1D</span>
+              <span class="mono" style="font-size:0.75rem;">
+                <span class="c-sky">Stacja t = <strong id="lorClkS">0.00</strong> s</span> &nbsp;·&nbsp;
+                <span class="c-gold">Rakieta t' = <strong id="lorClkSp">0.00</strong> s</span>
+              </span>
+            </div>
+            <div class="stage-box phys-strip" id="lorPhysStage"><canvas id="lorPhysCanvas"></canvas></div>
+            <div style="display:flex; align-items:center; gap:8px;">
+              <button class="btn primary" id="lorTimePlayBtn" type="button">❚❚ Pauza</button>
+              <button class="btn" id="lorTimeResetBtn" type="button">t = 0</button>
+              <div id="lorTimeMount" style="flex:1;"></div>
+            </div>
+          </div>
+
+          <div class="card" style="padding:10px;">
+            <div class="stage-box mink-stage" id="lorMinkStage">
+              <canvas id="lorMinkCanvas"></canvas>
+              <div class="hud-tl">
+                <span class="hud-pill mono" id="lorHudPersp">Widok: Stacja S</span>
+                <span class="hud-pill mono">det L = 1</span>
+              </div>
+              <div class="hud-br">Przeciągnij koralowe zdarzenie E</div>
+            </div>
+            <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px;">
+              <div style="display:flex; flex-wrap:wrap; gap:12px;">
+                <label class="chk"><input type="checkbox" id="lorChkHyper" checked /> Hiperbole interwału</label>
+                <label class="chk"><input type="checkbox" id="lorChkUnit" checked /> Kwadrat jednostkowy S'</label>
+                <label class="chk"><input type="checkbox" id="lorChkLightAxes" /> Wektory własne (światło 45°)</label>
+              </div>
+              <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                <button class="btn" id="lorSendGalBtn" type="button">Wyślij do Galerii →</button>
+                <button class="btn violet" id="lorSendDiagBtn" type="button">Analizuj w Diagonalizacji →</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div style="display:flex; flex-direction:column; gap:12px;">
+          <div class="card">
+            <div class="card-title"><span>Tryb fizyki</span></div>
+            <div class="chip-row">
+              <button class="chip active" id="lorModeLor" type="button" style="flex:1;">Lorentz (prawdziwy świat)</button>
+              <button class="chip" id="lorModeGal" type="button" style="flex:1;">Galileusz (ścinanie)</button>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-title"><span>Prędkość i perspektywa</span><span class="mono c-gold" id="lorEtaLbl">η = 0.693</span></div>
+            <div id="lorBetaMount"></div>
+            <div class="chip-row" id="lorBetaChips">
+              <button class="chip mono" data-b="0" type="button">0</button>
+              <button class="chip mono active" data-b="0.6" type="button">0.6c</button>
+              <button class="chip mono" data-b="0.8" type="button">0.8c</button>
+              <button class="chip mono" data-b="0.866" type="button">0.866c</button>
+            </div>
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:7px; margin-top:4px;">
+              <button class="btn primary" id="lorViewSBtn" type="button">👁 Widok Stacji (S)</button>
+              <button class="btn gold" id="lorViewSpBtn" type="button">👁 Widok Rakiety (S')</button>
+            </div>
+            <div id="lorViewMount"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-title"><span>Macierz Lorentza (S → S')</span><span class="mono c-e1">det L = 1</span></div>
+            <div style="display:flex; align-items:center; justify-content:space-around; gap:10px;">
+              <div class="mat-br-sm mono" id="lorMatL"></div>
+              <div class="mono" style="font-size:0.77rem; color:#cbd5e1; line-height:1.6;" id="lorEigenInfo"></div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-title"><span>Współrzędne zdarzenia E</span><span class="mono c-e1">s² = (ct)² − x²</span></div>
+            <table class="coord-table mono">
+              <thead>
+                <tr><th>Układ</th><th>x</th><th>ct</th><th>s²</th></tr>
+              </thead>
+              <tbody id="lorCoordBody"></tbody>
+            </table>
+            <div class="lorentz-mini" id="lorBudgetSvg"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <script>
+    (function () {
+      "use strict";
+
+      /* =======================================================================
+         SHARED MATH & MATRIX UTILITIES
+         ======================================================================= */
+      const EPS = 1e-6;
+      const I2 = [[1, 0], [0, 1]];
+
+      // Thick clean letter F matching image_2da5be.png
+      const LETTER_F = [
+        [0.18, 0.12], [0.34, 0.12], [0.34, 0.44], [0.66, 0.44],
+        [0.66, 0.58], [0.34, 0.58], [0.34, 0.74], [0.76, 0.74],
+        [0.76, 0.88], [0.18, 0.88]
+      ];
+
+      const matClone = (A) => [[A[0][0], A[0][1]], [A[1][0], A[1][1]]];
+      const matMul = (A, B) => [
+        [A[0][0] * B[0][0] + A[0][1] * B[1][0], A[0][0] * B[0][1] + A[0][1] * B[1][1]],
+        [A[1][0] * B[0][0] + A[1][1] * B[1][0], A[1][0] * B[0][1] + A[1][1] * B[1][1]]
+      ];
+      const matVec = (A, v) => ({ x: A[0][0] * v.x + A[0][1] * v.y, y: A[1][0] * v.x + A[1][1] * v.y });
+      const matDet = (A) => A[0][0] * A[1][1] - A[0][1] * A[1][0];
+      const matTr = (A) => A[0][0] + A[1][1];
+      const matInv = (A) => {
+        const d = matDet(A);
+        if (Math.abs(d) <= EPS) return null;
+        return [[A[1][1] / d, -A[0][1] / d], [-A[1][0] / d, A[0][0] / d]];
+      };
+      const matPow = (A, n) => {
+        if (n === 0) return matClone(I2);
+        if (n < 0) { const inv = matInv(A); return inv ? matPow(inv, -n) : matClone(I2); }
+        let R = matClone(I2), B = matClone(A), p = n;
+        while (p > 0) { if (p & 1) R = matMul(R, B); B = matMul(B, B); p >>= 1; }
+        return R;
+      };
+      const matLerp = (A, B, s) => [
+        [A[0][0] + (B[0][0] - A[0][0]) * s, A[0][1] + (B[0][1] - A[0][1]) * s],
+        [A[1][0] + (B[1][0] - A[1][0]) * s, A[1][1] + (B[1][1] - A[1][1]) * s]
+      ];
+      const matRank = (A) => {
+        if (Math.abs(matDet(A)) > EPS) return 2;
+        if (Math.hypot(A[0][0], A[0][1], A[1][0], A[1][1]) > EPS) return 1;
+        return 0;
+      };
+      const easeInOutCubic = (x) => {
+        const t = Math.max(0, Math.min(1, x));
+        return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+      };
+
+      function fmt(n, digits = 2) {
+        if (!Number.isFinite(n) || Math.abs(n) < 1e-6) return "0";
+        const f = Math.pow(10, digits);
+        const r = Math.round(n * f) / f;
+        if (Math.abs(r) < 1e-6) return "0";
+        return Number.isInteger(r) ? String(r) : r.toFixed(digits).replace(/\.?0+$/, "");
+      }
+
+      function fmtBig(n) {
+        if (!Number.isFinite(n)) return "∞";
+        if (Math.abs(n) < 1e-9) return "0";
+        if (Math.abs(n) >= 1e6 || (Math.abs(n) < 1e-3 && Math.abs(n) > 0)) {
+          return n.toExponential(2).replace("e+", "·10^").replace("e", "·10^");
+        }
+        return fmt(n, 3);
+      }
+
+      function exactTrig(deg) {
+        const d = ((deg % 360) + 360) % 360;
+        const map = {
+          0: ["1", "0"], 30: ["√3/2", "1/2"], 45: ["√2/2", "√2/2"], 60: ["1/2", "√3/2"],
+          90: ["0", "1"], 120: ["-1/2", "√3/2"], 135: ["-√2/2", "√2/2"], 150: ["-√3/2", "1/2"],
+          180: ["-1", "0"], 210: ["-√3/2", "-1/2"], 225: ["-√2/2", "-√2/2"], 240: ["-1/2", "-√3/2"],
+          270: ["0", "-1"], 300: ["1/2", "-√3/2"], 315: ["√2/2", "-√2/2"], 330: ["√3/2", "-1/2"]
+        };
+        const r = Math.round(d);
+        if (Math.abs(d - r) < 1e-4 && map[r]) return { cos: map[r][0], sin: map[r][1] };
+        return null;
+      }
+
+      const negStr = (s) => (!s || s === "0") ? "0" : (s.startsWith("-") ? s.slice(1) : "-" + s);
+
+      function analyzeEigen(M) {
+        const a = M[0][0], b = M[0][1], c = M[1][0], d = M[1][1];
+        const tr = a + d, det = a * d - b * c, disc = tr * tr - 4 * det;
+        if (disc < -1e-6) {
+          return { type: "complex", diagR: false, re: tr / 2, im: Math.sqrt(-disc) / 2, vectors: [] };
+        }
+        const sd = Math.sqrt(Math.max(0, disc));
+        const l1 = (tr + sd) / 2, l2 = (tr - sd) / 2;
+        const eigenVec = (lam) => {
+          const r1x = a - lam, r1y = b, r2x = c, r2y = d - lam;
+          const n1 = Math.hypot(r1x, r1y), n2 = Math.hypot(r2x, r2y);
+          if (n1 < EPS && n2 < EPS) return null;
+          let vx = n1 >= n2 ? -r1y : -r2y, vy = n1 >= n2 ? r1x : r2x;
+          const len = Math.hypot(vx, vy);
+          vx /= len; vy /= len;
+          if (vx < -EPS || (Math.abs(vx) < EPS && vy < 0)) { vx = -vx; vy = -vy; }
+          return { x: vx, y: vy, lam };
+        };
+        if (Math.abs(l1 - l2) < 1e-5) {
+          if (Math.abs(b) < EPS && Math.abs(c) < EPS && Math.abs(a - d) < EPS) {
+            return { type: "scalar", diagR: true, l1, l2, P: matClone(I2), Pinv: matClone(I2), D: [[l1, 0], [0, l2]], vectors: [{ x: 1, y: 0, lam: l1 }, { x: 0, y: 1, lam: l2 }] };
+          }
+          const v = eigenVec(l1);
+          return { type: "defective", diagR: false, l1, l2, vectors: v ? [v] : [] };
+        }
+        const v1 = eigenVec(l1), v2 = eigenVec(l2);
+        const P = [[v1.x, v2.x], [v1.y, v2.y]];
+        const Pinv = matInv(P);
+        return { type: "real", diagR: !!Pinv, l1, l2, P, Pinv, D: [[l1, 0], [0, l2]], vectors: [v1, v2] };
+      }
+
+      /* =======================================================================
+         CUSTOM SLIDER (.cslider)
+         ======================================================================= */
+      function buildSnapPoints(kind, min, max) {
+        const pts = [];
+        if (kind === "angle") {
+          for (let d = Math.ceil(min / 15) * 15; d <= max + 0.001; d += 15) {
+            pts.push({ val: d, major: d % 45 === 0 || d % 30 === 0, tol: 2.8 });
+          }
+        } else if (kind === "coeff") {
+          for (let v = -4; v <= 4; v += 0.25) {
+            if (v < min - 0.001 || v > max + 0.001) continue;
+            const r = Math.round(v * 100) / 100;
+            const major = Number.isInteger(r) || Math.abs(r * 2 - Math.round(r * 2)) < 1e-4;
+            pts.push({ val: r, major, tol: major ? 0.07 : 0.045 });
+          }
+        } else if (kind === "lorentz") {
+          [-0.9, -0.8, -0.75, -0.6, -0.5, -0.25, 0, 0.25, 0.5, 0.6, 0.75, 0.8, 0.9].forEach((v) => {
+            if (v >= min && v <= max) pts.push({ val: v, major: [0, 0.5, 0.6, 0.8, 0.9].includes(Math.abs(v)), tol: 0.025 });
+          });
+        } else if (kind === "int") {
+          for (let i = min; i <= max; i++) pts.push({ val: i, major: true, tol: 0.3 });
+        }
+        return pts;
+      }
+
+      function createCSlider({ label = "", min, max, step = 0.01, value, snapKind = "coeff", customSnaps = null, formatVal = (v) => fmt(v, 2), onChange }) {
+        const snapPts = customSnaps || buildSnapPoints(snapKind, min, max);
+        let cur = value, dragging = false, pointerId = null;
+
+        const wrap = document.createElement("div");
+        wrap.className = "cslider-wrap";
+
+        let snapBadge = null;
+        if (label) {
+          const head = document.createElement("div");
+          head.className = "cslider-head";
+          const lbl = document.createElement("span");
+          lbl.textContent = label;
+          snapBadge = document.createElement("span");
+          snapBadge.className = "cslider-snap-badge";
+          snapBadge.textContent = "SNAP";
+          head.appendChild(lbl); head.appendChild(snapBadge);
+          wrap.appendChild(head);
+        }
+
+        const row = document.createElement("div"); row.className = "cslider-row";
+        const slider = document.createElement("div");
+        slider.className = "cslider"; slider.setAttribute("role", "slider"); slider.setAttribute("tabindex", "0");
+
+        const track = document.createElement("div"); track.className = "cslider-track";
+        const fill = document.createElement("div"); fill.className = "cslider-fill";
+        const ticks = document.createElement("div"); ticks.className = "cslider-ticks";
+        const thumb = document.createElement("div"); thumb.className = "cslider-thumb";
+
+        snapPts.forEach((pt) => {
+          const tk = document.createElement("span");
+          tk.className = "cslider-tick " + (pt.major ? "major" : "minor");
+          tk.style.left = `${((pt.val - min) / (max - min)) * 100}%`;
+          ticks.appendChild(tk);
+        });
+
+        track.appendChild(fill); track.appendChild(ticks); track.appendChild(thumb);
+        slider.appendChild(track);
+        const readout = document.createElement("div"); readout.className = "cslider-val mono";
+        row.appendChild(slider); row.appendChild(readout);
+        wrap.appendChild(row);
+
+        function paint(v, snapped = false) {
+          const pct = ((Math.max(min, Math.min(max, v)) - min) / (max - min)) * 100;
+          fill.style.width = `${pct}%`; thumb.style.left = `${pct}%`;
+          readout.textContent = formatVal(v);
+          slider.classList.toggle("snapped", snapped);
+          if (snapBadge) snapBadge.classList.toggle("lit", snapped);
+        }
+
+        function setFromClientX(clientX, shiftKey) {
+          const rect = track.getBoundingClientRect();
+          if (rect.width <= 0) return;
+          const ratio = Math.max(0, Math.min(1, (clientX - rect.left) / rect.width));
+          let raw = min + ratio * (max - min), snapped = false;
+          if (!shiftKey && snapPts.length > 0) {
+            let best = null, bestD = Infinity;
+            for (const pt of snapPts) {
+              const d = Math.abs(raw - pt.val);
+              if (d <= pt.tol && d < bestD) { bestD = d; best = pt; }
+            }
+            if (best) { raw = best.val; snapped = true; }
+          }
+          if (!snapped) raw = Math.max(min, Math.min(max, Math.round(raw / step) * step));
+          cur = raw; paint(cur, snapped); onChange(cur);
+        }
+
+        const onWinMove = (e) => { if (dragging && (pointerId === null || e.pointerId === pointerId)) { e.preventDefault(); setFromClientX(e.clientX, e.shiftKey); } };
+        const endDrag = () => {
+          if (!dragging) return;
+          dragging = false; pointerId = null; slider.classList.remove("dragging");
+          document.body.style.userSelect = "";
+          window.removeEventListener("pointermove", onWinMove);
+          window.removeEventListener("pointerup", endDrag);
+          window.removeEventListener("pointercancel", endDrag);
+        };
+
+        slider.addEventListener("pointerdown", (e) => {
+          e.preventDefault(); dragging = true; pointerId = e.pointerId;
+          slider.classList.add("dragging"); document.body.style.userSelect = "none";
+          try { slider.setPointerCapture(e.pointerId); } catch (_) {}
+          setFromClientX(e.clientX, e.shiftKey);
+          window.addEventListener("pointermove", onWinMove, { passive: false });
+          window.addEventListener("pointerup", endDrag);
+          window.addEventListener("pointercancel", endDrag);
+        });
+
+        paint(cur, false);
+        return { el: wrap, setValue(v) { cur = v; paint(v, false); } };
+      }
+
+      /* =======================================================================
+         SHARED CANVAS ENGINE (UNIFIED CYAN AXES, ARROWS, LABELS x/y & TICKS)
+         ======================================================================= */
+      function fitCanvas(canvas, box) {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const w = box.clientWidth, h = box.clientHeight;
+        if (w <= 0 || h <= 0) return false;
+        const tw = Math.round(w * dpr), th = Math.round(h * dpr);
+        if (canvas.width !== tw || canvas.height !== th) { canvas.width = tw; canvas.height = th; }
+        return true;
+      }
+
+      function makeCoord(canvas, range) {
+        const w = canvas.width, h = canvas.height;
+        const scale = Math.min(w, h) / (range * 2);
+        const cx = w / 2, cy = h / 2;
+        return {
+          w, h, scale, cx, cy, range,
+          toScreen: (x, y) => ({ x: cx + x * scale, y: cy - y * scale }),
+          toWorld: (sx, sy) => ({ x: (sx - cx) / scale, y: (cy - sy) / scale })
+        };
+      }
+
+      function drawSeg(ctx, coord, x1, y1, x2, y2, color, lw, dash = null) {
+        const a = coord.toScreen(x1, y1), b = coord.toScreen(x2, y2);
+        ctx.save();
+        ctx.strokeStyle = color; ctx.lineWidth = lw;
+        if (dash) ctx.setLineDash(dash);
+        ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+        ctx.restore();
+      }
+
+      function drawAxesAndGrid(ctx, coord, dpr, xLabel = "x", yLabel = "y", topSafePx = 0) {
+        const { w, h, cx, cy, scale } = coord;
+        const xMin = Math.floor(-cx / scale);
+        const xMax = Math.ceil((w - cx) / scale);
+        const yMin = Math.floor((cy - h) / scale);
+        const yMax = Math.ceil(cy / scale);
+
+        ctx.save();
+        for (let i = xMin; i <= xMax; i++) {
+          if (i === 0) continue;
+          const sx = cx + i * scale;
+          ctx.strokeStyle = "rgba(56, 189, 248, 0.14)";
+          ctx.lineWidth = 1 * dpr;
+          ctx.beginPath(); ctx.moveTo(sx, 0); ctx.lineTo(sx, h); ctx.stroke();
+          const hsx = sx + 0.5 * scale;
+          if (hsx < w) {
+            ctx.strokeStyle = "rgba(56, 189, 248, 0.06)";
+            ctx.beginPath(); ctx.moveTo(hsx, 0); ctx.lineTo(hsx, h); ctx.stroke();
+          }
+        }
+        for (let j = yMin; j <= yMax; j++) {
+          if (j === 0) continue;
+          const sy = cy - j * scale;
+          ctx.strokeStyle = "rgba(56, 189, 248, 0.14)";
+          ctx.lineWidth = 1 * dpr;
+          ctx.beginPath(); ctx.moveTo(0, sy); ctx.lineTo(w, sy); ctx.stroke();
+          const hsy = sy - 0.5 * scale;
+          if (hsy > 0) {
+            ctx.strokeStyle = "rgba(56, 189, 248, 0.06)";
+            ctx.beginPath(); ctx.moveTo(0, hsy); ctx.lineTo(w, hsy); ctx.stroke();
+          }
+        }
+
+        ctx.strokeStyle = "#22d3ee";
+        ctx.lineWidth = 1.8 * dpr;
+        ctx.beginPath(); ctx.moveTo(0, cy); ctx.lineTo(w, cy); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(cx, h); ctx.lineTo(cx, 0); ctx.stroke();
+
+        const ah = 9 * dpr, aw = 5 * dpr;
+        ctx.fillStyle = "#22d3ee";
+        ctx.beginPath();
+        ctx.moveTo(w - 2 * dpr, cy);
+        ctx.lineTo(w - 2 * dpr - ah, cy - aw);
+        ctx.lineTo(w - 2 * dpr - ah, cy + aw);
+        ctx.closePath();
+        ctx.fill();
+        ctx.beginPath();
+        ctx.moveTo(cx, 2 * dpr);
+        ctx.lineTo(cx - aw, 2 * dpr + ah);
+        ctx.lineTo(cx + aw, 2 * dpr + ah);
+        ctx.closePath();
+        ctx.fill();
+
+        const step = scale < 34 * dpr ? 2 : 1;
+        ctx.font = `600 ${Math.round(12 * dpr)}px ui-monospace, SFMono-Regular, Menlo, monospace`;
+        ctx.lineJoin = "round";
+        ctx.strokeStyle = "rgba(6, 9, 15, 0.9)";
+        ctx.lineWidth = 3.5 * dpr;
+
+        const tickLen = 4.5 * dpr;
+        for (let i = xMin; i <= xMax; i++) {
+          if (i === 0 || i % step !== 0) continue;
+          const sx = cx + i * scale;
+          if (sx < 14 * dpr || sx > w - 34 * dpr) continue;
+          ctx.strokeStyle = "#22d3ee";
+          ctx.lineWidth = 1.4 * dpr;
+          ctx.beginPath(); ctx.moveTo(sx, cy - tickLen); ctx.lineTo(sx, cy + tickLen); ctx.stroke();
+
+          ctx.strokeStyle = "rgba(6, 9, 15, 0.92)";
+          ctx.lineWidth = 3.6 * dpr;
+          ctx.fillStyle = "#94a3b8";
+          ctx.textAlign = "center";
+          ctx.textBaseline = "top";
+          ctx.strokeText(String(i), sx, cy + 7 * dpr);
+          ctx.fillText(String(i), sx, cy + 7 * dpr);
+        }
+
+        for (let j = yMin; j <= yMax; j++) {
+          if (j === 0 || j % step !== 0) continue;
+          const sy = cy - j * scale;
+          if (sy < Math.max(26 * dpr, topSafePx) || sy > h - 14 * dpr) continue;
+          ctx.strokeStyle = "#22d3ee";
+          ctx.lineWidth = 1.4 * dpr;
+          ctx.beginPath(); ctx.moveTo(cx - tickLen, sy); ctx.lineTo(cx + tickLen, sy); ctx.stroke();
+
+          ctx.strokeStyle = "rgba(6, 9, 15, 0.92)";
+          ctx.lineWidth = 3.6 * dpr;
+          ctx.fillStyle = "#94a3b8";
+          ctx.textAlign = "right";
+          ctx.textBaseline = "middle";
+          ctx.strokeText(String(j), cx - 8 * dpr, sy);
+          ctx.fillText(String(j), cx - 8 * dpr, sy);
+        }
+
+        ctx.font = `italic 700 ${Math.round(15 * dpr)}px ui-serif, Georgia, system-ui, sans-serif`;
+        ctx.strokeStyle = "rgba(6, 9, 15, 0.94)";
+        ctx.lineWidth = 4 * dpr;
+        ctx.fillStyle = "#38bdf8";
+
+        ctx.textAlign = "right";
+        ctx.textBaseline = "top";
+        ctx.strokeText(xLabel, w - 12 * dpr, cy + 8 * dpr);
+        ctx.fillText(xLabel, w - 12 * dpr, cy + 8 * dpr);
+
+        ctx.textAlign = "left";
+        ctx.textBaseline = "top";
+        const yLblTop = Math.max(12 * dpr, topSafePx * 0.28);
+        ctx.strokeText(yLabel, cx + 12 * dpr, yLblTop);
+        ctx.fillText(yLabel, cx + 12 * dpr, yLblTop);
+
+        ctx.restore();
+      }
+
+      function drawArrow(ctx, coord, x, y, color, lw, label, dpr) {
+        const s = coord.toScreen(0, 0), e = coord.toScreen(x, y);
+        const dx = e.x - s.x, dy = e.y - s.y, len = Math.hypot(dx, dy);
+        ctx.save();
+        ctx.strokeStyle = color; ctx.fillStyle = color; ctx.lineWidth = lw; ctx.lineCap = "round";
+        if (len > 4 * dpr) {
+          const ang = Math.atan2(dy, dx), head = Math.min(13 * dpr, len * 0.44);
+          ctx.beginPath(); ctx.moveTo(s.x, s.y);
+          ctx.lineTo(e.x - Math.cos(ang) * head * 0.62, e.y - Math.sin(ang) * head * 0.62);
+          ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(e.x, e.y);
+          ctx.lineTo(e.x - head * Math.cos(ang - 0.5), e.y - head * Math.sin(ang - 0.5));
+          ctx.lineTo(e.x - head * Math.cos(ang + 0.5), e.y - head * Math.sin(ang + 0.5));
+          ctx.closePath(); ctx.fill();
+        } else {
+          ctx.beginPath(); ctx.arc(e.x, e.y, 4 * dpr, 0, Math.PI * 2); ctx.fill();
+        }
+        if (label) {
+          const ang = len > 4 * dpr ? Math.atan2(dy, dx) : -0.8;
+          ctx.font = `700 ${Math.round(13 * dpr)}px system-ui, sans-serif`;
+          ctx.textAlign = "center"; ctx.textBaseline = "middle";
+          ctx.strokeStyle = "rgba(6,9,15,0.92)"; ctx.lineWidth = 3.5 * dpr;
+          const lx = e.x + Math.cos(ang) * 16 * dpr, ly = e.y + Math.sin(ang) * 16 * dpr;
+          ctx.strokeText(label, lx, ly); ctx.fillText(label, lx, ly);
+        }
+        ctx.restore();
+      }
+
+      function drawSquareAndF(ctx, coord, M, alpha, dpr, isGhost = false) {
+        const det = matDet(M);
+        const p0 = coord.toScreen(0, 0);
+        const c1 = matVec(M, { x: 1, y: 0 }), c2 = matVec(M, { x: 1, y: 1 }), c3 = matVec(M, { x: 0, y: 1 });
+        const p1 = coord.toScreen(c1.x, c1.y), p2 = coord.toScreen(c2.x, c2.y), p3 = coord.toScreen(c3.x, c3.y);
+
+        const isNeg = det < -0.02, isZero = Math.abs(det) <= 0.02;
+        const fill = isZero ? `rgba(250,204,21,${0.18 * alpha})` : (isNeg ? `rgba(248,113,113,${0.2 * alpha})` : `rgba(56,189,248,${0.18 * alpha})`);
+        const stroke = isZero ? `rgba(250,204,21,${0.88 * alpha})` : (isNeg ? `rgba(248,113,113,${0.9 * alpha})` : `rgba(56,189,248,${0.92 * alpha})`);
+
+        ctx.save();
+        ctx.beginPath(); ctx.moveTo(p0.x, p0.y); ctx.lineTo(p1.x, p1.y); ctx.lineTo(p2.x, p2.y); ctx.lineTo(p3.x, p3.y); ctx.closePath();
+        if (!isGhost) { ctx.fillStyle = fill; ctx.fill(); }
+        else ctx.setLineDash([4 * dpr, 4 * dpr]);
+        ctx.strokeStyle = stroke; ctx.lineWidth = (isGhost ? 1.2 : 1.9) * dpr; ctx.stroke();
+        ctx.restore();
+
+        ctx.save();
+        ctx.beginPath();
+        LETTER_F.forEach(([fx, fy], i) => {
+          const tv = matVec(M, { x: fx, y: fy }), sp = coord.toScreen(tv.x, tv.y);
+          if (i === 0) ctx.moveTo(sp.x, sp.y); else ctx.lineTo(sp.x, sp.y);
+        });
+        ctx.closePath();
+        if (!isGhost) {
+          ctx.fillStyle = `rgba(248, 250, 252, ${0.95 * alpha})`;
+          ctx.fill();
+        } else {
+          ctx.strokeStyle = `rgba(248, 250, 252, ${0.35 * alpha})`;
+          ctx.lineWidth = 1 * dpr;
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
+
+      function attachDragWorld(canvas, getRange, onDrag) {
+        let dragging = false;
+        const handle = (e) => {
+          const rect = canvas.getBoundingClientRect();
+          if (rect.width <= 0) return;
+          const dpr = canvas.width / rect.width;
+          const wpt = makeCoord(canvas, getRange()).toWorld((e.clientX - rect.left) * dpr, (e.clientY - rect.top) * dpr);
+          const x = Math.max(-4.5, Math.min(4.5, Math.round(wpt.x * 20) / 20));
+          const y = Math.max(-4.5, Math.min(4.5, Math.round(wpt.y * 20) / 20));
+          onDrag(x, y);
+        };
+        canvas.addEventListener("pointerdown", (e) => { dragging = true; try { canvas.setPointerCapture(e.pointerId); } catch (_) {} handle(e); });
+        canvas.addEventListener("pointermove", (e) => { if (dragging) handle(e); });
+        const stop = () => { dragging = false; };
+        canvas.addEventListener("pointerup", stop);
+        canvas.addEventListener("pointercancel", stop);
+      }
+
+      function budgetSvgHTML(beta) {
+        const b = Math.max(-0.98, Math.min(0.98, beta));
+        const dTau = Math.sqrt(1 - b * b), g = 1 / dTau;
+        const px = 16 + Math.abs(b) * 80, py = 96 - dTau * 80;
+        return `
+          <svg viewBox="0 0 112 112" width="112" height="112">
+            <line x1="16" y1="96" x2="104" y2="96" stroke="#475569" stroke-width="1.5"/>
+            <line x1="16" y1="96" x2="16" y2="10" stroke="#475569" stroke-width="1.5"/>
+            <path d="M 16 16 A 80 80 0 0 1 96 96" fill="none" stroke="#22d3ee" stroke-width="2" stroke-dasharray="4 3"/>
+            <line x1="16" y1="96" x2="${px.toFixed(1)}" y2="${py.toFixed(1)}" stroke="#facc15" stroke-width="2"/>
+            <circle cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="4.5" fill="#facc15" stroke="#06090f" stroke-width="1.5"/>
+            <text x="58" y="109" fill="#94a3b8" font-size="8.5" text-anchor="middle">|v/c|</text>
+            <text x="11" y="20" fill="#4ade80" font-size="8" text-anchor="end" transform="rotate(-90 11 52)">dτ/dt</text>
+          </svg>
+          <div class="mono" style="font-size:0.74rem; line-height:1.5; color:#cbd5e1;">
+            <div>v = <strong class="c-gold">${fmt(b, 2)}c</strong> · γ = <strong>${fmt(g, 2)}</strong></div>
+            <div>dτ/dt = <strong class="c-e1">${fmt(dTau, 3)}</strong></div>
+            <div style="font-size:0.69rem; color:#94a3b8; font-family:system-ui,sans-serif; margin-top:2px;">
+              Stała długość = 1 na ćwiartce okręgu!
+            </div>
+          </div>`;
+      }
+
+      /* =======================================================================
+         MODULE 1: GALERIA MACIERZY 2×2
+         ======================================================================= */
+      const galStage = document.getElementById("galStage");
+      const galCanvas = document.getElementById("galCanvas");
+      const galCtx = galCanvas.getContext("2d");
+
+      const gal = {
+        preset: "rot90",
+        rotDeg: 90,
+        shearDir: "h",
+        shearK: 1,
+        reflectDeg: 0,
+        projDeg: 0,
+        projLam: 1,
+        squeezeMode: "hyper",
+        squeezeS: 2,
+        lorBeta: 0.6,
+        spiralA: 0.8,
+        spiralB: 0.6,
+        custom: [0, -1, 1, 0],
+
+        M: [[0, -1], [1, 0]],
+        historyStack: [],
+        displayC: [[0, -1], [1, 0]],
+        animFrom: I2,
+        animTo: [[0, -1], [1, 0]],
+        animT: 1,
+        animActive: false,
+        animDur: 0.65,
+        speed: 1.0,
+        loop: false,
+        propsTarget: "M",
+
+        u: { x: 1.5, y: 1.0 },
+        showGhosts: true,
+        showTrail: true,
+        showGrid: true,
+        showCircle: true,
+        showEigen: true
+      };
+
+      function galComputeM() {
+        switch (gal.preset) {
+          case "rot90":
+          case "rot": {
+            const r = gal.rotDeg * Math.PI / 180, c = Math.cos(r), s = Math.sin(r);
+            return [[c, -s], [s, c]];
+          }
+          case "shear":
+            return gal.shearDir === "h" ? [[1, gal.shearK], [0, 1]] : [[1, 0], [gal.shearK, 1]];
+          case "reflect": {
+            const r = 2 * gal.reflectDeg * Math.PI / 180, c = Math.cos(r), s = Math.sin(r);
+            return [[c, s], [s, -c]];
+          }
+          case "proj": {
+            const r = gal.projDeg * Math.PI / 180, c = Math.cos(r), s = Math.sin(r), L = gal.projLam;
+            return [[L * c * c, L * c * s], [L * c * s, L * s * s]];
+          }
+          case "squeeze": {
+            if (gal.squeezeMode === "hyper") return [[gal.squeezeS, 0], [0, 1 / gal.squeezeS]];
+            const b = gal.lorBeta, g = 1 / Math.sqrt(Math.max(1e-6, 1 - b * b));
+            return [[g, -g * b], [-g * b, g]];
+          }
+          case "spiral":
+            return [[gal.spiralA, -gal.spiralB], [gal.spiralB, gal.spiralA]];
+          default:
+            return [[gal.custom[0], gal.custom[1]], [gal.custom[2], gal.custom[3]]];
+        }
+      }
+
+      const galOpLabel = () => {
+        if (gal.preset === "rot90" || gal.preset === "rot") return `Obrót ${fmt(gal.rotDeg)}°`;
+        if (gal.preset === "shear") return `Ścinanie`;
+        if (gal.preset === "reflect") return `Odbicie ${fmt(gal.reflectDeg)}°`;
+        if (gal.preset === "proj") return `Rzut λ=${fmt(gal.projLam)}`;
+        if (gal.preset === "squeeze") return gal.squeezeMode === "hyper" ? `Ścisk ${fmt(gal.squeezeS)}` : `Lorentz ${fmt(gal.lorBeta)}c`;
+        if (gal.preset === "spiral") return `Spirala`;
+        return `Własna`;
+      };
+
+      const galCurrentC = () => gal.historyStack[gal.historyStack.length - 1].C;
+
+      const galScrubSlider = createCSlider({
+        label: "", min: 0, max: 1, step: 0.005, value: 1,
+        customSnaps: [{ val: 0, major: true, tol: 0.03 }, { val: 0.5, major: false, tol: 0.025 }, { val: 1, major: true, tol: 0.03 }],
+        formatVal: (v) => `${Math.round(v * 100)}%`,
+        onChange: (v) => {
+          gal.animActive = false;
+          gal.animT = v;
+          gal.displayC = matLerp(gal.animFrom, gal.animTo, easeInOutCubic(v));
+          galUpdateHudBottom();
+          galRender();
+        }
+      });
+      document.getElementById("galScrubMount").appendChild(galScrubSlider.el);
+
+      const galSpeedSlider = createCSlider({
+        label: "Prędkość animacji", min: 0.1, max: 4.0, step: 0.05, value: 1.0,
+        customSnaps: [0.25, 0.5, 1, 1.5, 2, 3, 4].map((v) => ({ val: v, major: [0.5, 1, 2].includes(v), tol: 0.08 })),
+        formatVal: (v) => `${fmt(v, 2)}×`,
+        onChange: (v) => {
+          gal.speed = v;
+          document.getElementById("galSpeedChips").querySelectorAll(".chip").forEach((b) => {
+            b.classList.toggle("active", Math.abs(Number(b.dataset.spd) - v) < 0.04);
+          });
+        }
+      });
+      document.getElementById("galSpeedMount").appendChild(galSpeedSlider.el);
+
+      function galStartAnim(fromM, toM, dur = 0.65) {
+        gal.animFrom = matClone(fromM);
+        gal.animTo = matClone(toM);
+        gal.animT = 0;
+        gal.animDur = dur;
+        gal.animActive = true;
+        galScrubSlider.setValue(0);
+        galUpdateHudBottom();
+      }
+
+      function galResetToSingleM(animate = true) {
+        gal.M = galComputeM();
+        gal.historyStack = [
+          { C: matClone(I2), label: "I (k=0)", kind: "I" },
+          { C: matClone(gal.M), label: galOpLabel(), kind: "M" }
+        ];
+        if (animate) galStartAnim(I2, gal.M, 0.65);
+        else {
+          gal.animFrom = matClone(I2);
+          gal.animTo = matClone(gal.M);
+          gal.displayC = matClone(gal.M);
+          gal.animT = 1;
+          gal.animActive = false;
+          galScrubSlider.setValue(1);
+        }
+        galUpdateUI();
+      }
+
+      function galStackInfo() {
+        const ops = gal.historyStack.slice(1);
+        if (ops.length === 0) return { k: 0, text: "M^0", pure: true };
+        const first = ops[0].label;
+        let pure = true, k = 0;
+        for (const it of ops) {
+          if (it.kind === "M" && it.label === first) k++;
+          else if (it.kind === "inv" && it.label === first + "⁻¹") k--;
+          else pure = false;
+        }
+        return pure ? { k, text: `M^${k}`, pure: true } : { k: ops.length, text: `${ops.length} kroki`, pure: false };
+      }
+
+      function galUpdateHudBottom() {
+        const info = galStackInfo();
+        const pct = Math.round(gal.animT * 100);
+        document.getElementById("galHudBottom").textContent = pct === 0
+          ? `t = 0% — stan początkowy`
+          : `t = ${pct}% — po przekształceniu (${info.text})`;
+      }
+
+      function galRenderParamPanel() {
+        const mount = document.getElementById("galParamMount");
+        mount.innerHTML = "";
+        const p = gal.preset;
+
+        if (p === "rot90") {
+          const row = document.createElement("div");
+          row.className = "chip-row";
+          [[0, "0° → 1"], [90, "90° → i"], [180, "180° → -1"], [270, "270° → -i"]].forEach(([deg, lbl]) => {
+            const b = document.createElement("button");
+            b.type = "button";
+            b.className = "chip mono" + (Math.abs(((gal.rotDeg % 360) + 360) % 360 - deg) < 0.1 ? " active" : "");
+            b.textContent = lbl;
+            b.addEventListener("click", () => { gal.rotDeg = deg; galRenderParamPanel(); galResetToSingleM(true); });
+            row.appendChild(b);
+          });
+          mount.appendChild(row);
+        } else if (p === "rot") {
+          const s = createCSlider({
+            label: "Kąt obrotu θ (°)", min: -360, max: 360, step: 0.5, value: gal.rotDeg,
+            snapKind: "angle", formatVal: (v) => `${fmt(v, 1)}°`,
+            onChange: (v) => { gal.rotDeg = v; numIn.value = fmt(v, 1); galResetToSingleM(false); }
+          });
+          mount.appendChild(s.el);
+          const row = document.createElement("div"); row.className = "chip-row";
+          [15, 30, 45, 60, 90, 120, 135, 180, 270].forEach((deg) => {
+            const b = document.createElement("button");
+            b.type = "button";
+            b.className = "chip mono" + (Math.abs(gal.rotDeg - deg) < 0.1 ? " active" : "");
+            b.textContent = `${deg}°`;
+            b.addEventListener("click", () => { gal.rotDeg = deg; galRenderParamPanel(); galResetToSingleM(true); });
+            row.appendChild(b);
+          });
+          mount.appendChild(row);
+          const man = document.createElement("div");
+          man.style.cssText = "display:flex; align-items:center; justify-content:space-between; font-size:0.78rem; color:#cbd5e1;";
+          man.innerHTML = `<span>Wpisz kąt ręcznie (°):</span>`;
+          const numIn = document.createElement("input");
+          numIn.type = "number"; numIn.className = "num-input mono"; numIn.step = "0.5"; numIn.value = fmt(gal.rotDeg, 1);
+          numIn.addEventListener("input", () => {
+            const v = parseFloat(numIn.value);
+            if (!Number.isNaN(v)) { gal.rotDeg = v; s.setValue(v); galResetToSingleM(false); }
+          });
+          man.appendChild(numIn); mount.appendChild(man);
+        } else if (p === "shear") {
+          const dir = document.createElement("div"); dir.className = "chip-row";
+          [["h", "Poziome [[1,k],[0,1]]"], ["v", "Pionowe [[1,0],[k,1]]"]].forEach(([k, lbl]) => {
+            const b = document.createElement("button"); b.type = "button";
+            b.className = "chip" + (gal.shearDir === k ? " active" : ""); b.textContent = lbl;
+            b.addEventListener("click", () => { gal.shearDir = k; galRenderParamPanel(); galResetToSingleM(true); });
+            dir.appendChild(b);
+          });
+          mount.appendChild(dir);
+          mount.appendChild(createCSlider({
+            label: "Współczynnik ścinania k", min: -2, max: 2, step: 0.05, value: gal.shearK,
+            snapKind: "coeff", onChange: (v) => { gal.shearK = v; galResetToSingleM(false); }
+          }).el);
+        } else if (p === "reflect") {
+          mount.appendChild(createCSlider({
+            label: "Kąt osi odbicia θ (°)", min: -180, max: 180, step: 0.5, value: gal.reflectDeg,
+            snapKind: "angle", formatVal: (v) => `${fmt(v, 1)}°`,
+            onChange: (v) => { gal.reflectDeg = v; galResetToSingleM(false); }
+          }).el);
+          const row = document.createElement("div"); row.className = "chip-row";
+          [[0, "Oś X"], [90, "Oś Y"], [45, "y = x"], [135, "y = -x"]].forEach(([deg, lbl]) => {
+            const b = document.createElement("button"); b.type = "button";
+            b.className = "chip" + (Math.abs(gal.reflectDeg - deg) < 0.1 ? " active" : ""); b.textContent = lbl;
+            b.addEventListener("click", () => { gal.reflectDeg = deg; galRenderParamPanel(); galResetToSingleM(true); });
+            row.appendChild(b);
+          });
+          mount.appendChild(row);
+        } else if (p === "proj") {
+          mount.appendChild(createCSlider({
+            label: "Wartość własna λ (skala obrazu)", min: -2, max: 2, step: 0.05, value: gal.projLam,
+            snapKind: "coeff", onChange: (v) => { gal.projLam = v; galResetToSingleM(false); }
+          }).el);
+          mount.appendChild(createCSlider({
+            label: "Kąt prostej rzutu θ (°)", min: -180, max: 180, step: 0.5, value: gal.projDeg,
+            snapKind: "angle", formatVal: (v) => `${fmt(v, 1)}°`,
+            onChange: (v) => { gal.projDeg = v; galResetToSingleM(false); }
+          }).el);
+          const row = document.createElement("div"); row.className = "chip-row";
+          [[0, "Na oś X"], [90, "Na oś Y"], [45, "y = x"]].forEach(([deg, lbl]) => {
+            const b = document.createElement("button"); b.type = "button";
+            b.className = "chip" + (Math.abs(gal.projDeg - deg) < 0.1 ? " active" : ""); b.textContent = lbl;
+            b.addEventListener("click", () => { gal.projDeg = deg; galRenderParamPanel(); galResetToSingleM(true); });
+            row.appendChild(b);
+          });
+          mount.appendChild(row);
+        } else if (p === "squeeze") {
+          const mRow = document.createElement("div"); mRow.className = "chip-row";
+          [["hyper", "Hiperbole xy = c"], ["lorentz", "Czasoprzestrzeń (x, ct)"]].forEach(([k, lbl]) => {
+            const b = document.createElement("button"); b.type = "button";
+            b.className = "chip" + (gal.squeezeMode === k ? " active" : ""); b.textContent = lbl;
+            b.addEventListener("click", () => { gal.squeezeMode = k; galRenderParamPanel(); galResetToSingleM(true); });
+            mRow.appendChild(b);
+          });
+          mount.appendChild(mRow);
+          if (gal.squeezeMode === "hyper") {
+            mount.appendChild(createCSlider({
+              label: "Współczynnik k (oś y: 1/k)", min: 0.3, max: 3, step: 0.05, value: gal.squeezeS,
+              snapKind: "coeff", onChange: (v) => { gal.squeezeS = v; galResetToSingleM(false); }
+            }).el);
+          } else {
+            const mini = document.createElement("div"); mini.className = "lorentz-mini";
+            mount.appendChild(createCSlider({
+              label: "Prędkość β = v/c", min: -0.9, max: 0.9, step: 0.01, value: gal.lorBeta,
+              snapKind: "lorentz", formatVal: (v) => `${fmt(v, 2)}c`,
+              onChange: (v) => { gal.lorBeta = v; mini.innerHTML = budgetSvgHTML(v); galResetToSingleM(false); }
+            }).el);
+            mini.innerHTML = budgetSvgHTML(gal.lorBeta);
+            mount.appendChild(mini);
+          }
+        } else if (p === "spiral") {
+          mount.appendChild(createCSlider({
+            label: "Część rzeczywista a", min: -2, max: 2, step: 0.05, value: gal.spiralA,
+            snapKind: "coeff", onChange: (v) => { gal.spiralA = v; galResetToSingleM(false); }
+          }).el);
+          mount.appendChild(createCSlider({
+            label: "Część urojona b", min: -2, max: 2, step: 0.05, value: gal.spiralB,
+            snapKind: "coeff", onChange: (v) => { gal.spiralB = v; galResetToSingleM(false); }
+          }).el);
+        }
+      }
+
+      const mInputs = [
+        document.getElementById("mInp00"), document.getElementById("mInp01"),
+        document.getElementById("mInp10"), document.getElementById("mInp11")
+      ];
+      mInputs.forEach((inp) => {
+        inp.addEventListener("input", () => {
+          const val = parseFloat(inp.value);
+          if (Number.isNaN(val)) return;
+          gal.custom = [
+            parseFloat(mInputs[0].value) || 0, parseFloat(mInputs[1].value) || 0,
+            parseFloat(mInputs[2].value) || 0, parseFloat(mInputs[3].value) || 0
+          ];
+          gal.preset = "custom";
+          document.getElementById("galPresetRow").querySelectorAll(".preset-btn").forEach((b) => {
+            b.classList.toggle("active", b.dataset.preset === "custom");
+          });
+          galRenderParamPanel();
+          galResetToSingleM(false);
+        });
+      });
+
+      const galUInpX = document.getElementById("galUInpX");
+      const galUInpY = document.getElementById("galUInpY");
+
+      // Aktualizuje notatkę ze współrzędnymi wektora u po każdym kolejnym przekształceniu ze stosu
+      function galUpdateUTrace() {
+        if (document.activeElement !== galUInpX) galUInpX.value = fmt(gal.u.x, 2);
+        if (document.activeElement !== galUInpY) galUInpY.value = fmt(gal.u.y, 2);
+
+        const info = galStackInfo();
+        const box = document.getElementById("galUTraceSteps");
+        box.innerHTML = "";
+        gal.historyStack.forEach((it, idx) => {
+          if (idx > 0) {
+            const arr = document.createElement("span");
+            arr.style.color = "#64748b";
+            arr.textContent = "→";
+            box.appendChild(arr);
+          }
+          const pt = matVec(it.C, gal.u);
+          const lbl = idx === 0 ? "start u" : (info.pure ? `po M^${idx}` : `po ${it.label}`);
+          const chip = document.createElement("span");
+          chip.className = "u-step-chip" + (idx === gal.historyStack.length - 1 ? " active" : "");
+          chip.innerHTML = `<span class="u-step-lbl">${lbl}:</span><strong>(${fmt(pt.x, 2)}, ${fmt(pt.y, 2)})</strong>`;
+          box.appendChild(chip);
+        });
+      }
+
+      [galUInpX, galUInpY].forEach((inp) => {
+        inp.addEventListener("input", () => {
+          const vx = parseFloat(galUInpX.value);
+          const vy = parseFloat(galUInpY.value);
+          if (Number.isNaN(vx) || Number.isNaN(vy)) return;
+          gal.u = { x: vx, y: vy };
+          galUpdateUTrace();
+          galRender();
+        });
+      });
+
+      function galUpdateUI() {
+        const M = gal.M, C = galCurrentC();
+        const T = gal.propsTarget === "C" ? C : M;
+        const detT = matDet(T), trT = matTr(T), rankT = matRank(T);
+        const eig = analyzeEigen(T);
+        const info = galStackInfo();
+
+        const mv = [M[0][0], M[0][1], M[1][0], M[1][1]];
+        mInputs.forEach((inp, i) => {
+          if (document.activeElement !== inp) inp.value = fmt(mv[i], 2);
+        });
+
+        const exEl = document.getElementById("galExactRow");
+        if (gal.preset === "rot" || gal.preset === "rot90") {
+          const t = exactTrig(gal.rotDeg);
+          exEl.textContent = t ? `Dokładnie: [[ ${t.cos}, ${negStr(t.sin)} ], [ ${t.sin}, ${t.cos} ]]` : "";
+        } else if (gal.preset === "reflect") {
+          const t = exactTrig(2 * gal.reflectDeg);
+          exEl.textContent = t ? `Dokładnie: [[ ${t.cos}, ${t.sin} ], [ ${t.sin}, ${negStr(t.cos)} ]]` : "";
+        } else exEl.textContent = "";
+
+        document.getElementById("galPowPill").textContent = `Potęga: ${info.text}`;
+        galUpdateHudBottom();
+
+        document.getElementById("galPropsTargetLbl").textContent = gal.propsTarget === "C" ? `(dla ${info.text})` : "(dla M)";
+        document.getElementById("galValDet").textContent = fmt(detT, 2);
+        document.getElementById("galSubDet").textContent = Math.abs(detT) < EPS ? "spłaszcza przestrzeń" : (detT < 0 ? "odwraca orientację" : "zachowuje orientację");
+        document.getElementById("galValTr").textContent = fmt(trT, 2);
+
+        const isIso = Math.abs(detT) > 1e-4;
+        const preservesArea = Math.abs(Math.abs(detT) - 1) < 1e-3;
+        const MtM = matMul([[T[0][0], T[1][0]], [T[0][1], T[1][1]]], T);
+        const isOrtho = Math.abs(MtM[0][0] - 1) < 1e-3 && Math.abs(MtM[1][1] - 1) < 1e-3 && Math.abs(MtM[0][1]) < 1e-3;
+
+        const ynPill = (name, ok) => `<div class="yn-row"><span>${name}</span><span class="yn-pill ${ok ? "yes" : "no"}">${ok ? "TAK" : "NIE"}</span></div>`;
+        document.getElementById("galYnGrid").innerHTML = [
+          ynPill("Monomorfizm", isIso),
+          ynPill("Epimorfizm", isIso),
+          ynPill("Izomorfizm", isIso),
+          ynPill("Diagonalizow. ℝ", eig.diagR),
+          ynPill("Zachowuje pole", preservesArea),
+          ynPill("Kąty i długości", isOrtho)
+        ].join("");
+
+        const et = document.getElementById("galEigenText");
+        if (eig.type === "complex") et.textContent = `Wartości własne: zespolone sprzężone (${fmt(eig.re)} ± ${fmt(eig.im)}i)`;
+        else if (eig.type === "scalar") et.textContent = `Wartości własne: λ₁ = λ₂ = ${fmt(eig.l1)} (skalarna — cała ℝ² własna)`;
+        else if (eig.type === "defective") et.textContent = `Wartości własne: λ₁ = λ₂ = ${fmt(eig.l1)} (brak 2. wektora własnego!)`;
+        else et.textContent = `Wartości własne: λ₁ = ${fmt(eig.l1)}, λ₂ = ${fmt(eig.l2)} (2 różne rzeczywiste)`;
+        document.getElementById("galRankLine").textContent = `rz(M) = ${rankT}  •  dim(im) = ${rankT}  •  dim(ker) = ${2 - rankT}`;
+
+        const whatMap = {
+          rot90: "Cała płaszczyzna obraca się sztywno o 90° w lewo (przeciwnie do wskazówek zegara). Pole, kąty i długości wszystkich wektorów pozostają idealnie zachowane.",
+          rot: `Cała płaszczyzna obraca się sztywno wokół (0,0) o kąt ${fmt(gal.rotDeg, 1)}°. Pole, kąty i długości się nie zmieniają.`,
+          shear: "Wyobraź sobie przesunięcie wierzchu talii kart. Jedna oś stoi w miejscu, a równoległe do niej linie zsuwają się tym bardziej, im dalej są od osi.",
+          reflect: "Wszystkie punkty przeskakują na drugą stronę osi odbicia jak w lustrze. Kształt zachowuje rozmiar, ale litera „F” odwraca się na lewą stronę.",
+          proj: `Jeden wymiar przestrzeni (fioletowa prosta ker M) zostaje zgnieciony do zera, a kierunek zachowany jest skalowany przez λ = ${fmt(gal.projLam, 2)}.`,
+          squeeze: gal.squeezeMode === "hyper"
+            ? "Kierunek poziomy rozciąga się o k, a pionowy kurczy o 1/k. Punkty ślizgają się po hiperbolach xy = c, a pole zostaje takie samo."
+            : "Transformacja Lorentza przechyla osie czasu ct i przestrzeni x jak zamykające się nożyce, zostawiając światło ±45° w miejscu.",
+          spiral: "Każdy wektor jest jednocześnie obracany i skalowany — dokładnie tak działa mnożenie przez liczbę zespoloną a + bi.",
+          custom: "Możesz edytować każdą liczbę w macierzy M i natychmiast obserwować geometrię, wyznacznik oraz wartości własne."
+        };
+        const curMap = {
+          rot90: "Obrót o 90° to geometryczna postać jednostki urojonej i: złożony 2 razy daje M² = −I (180°), a 4 razy wraca do startu (M⁴ = I)!",
+          rot: "Dla obrotu θ ≠ 0°, 180° żaden rzeczywisty wektor nie zostaje na swojej prostej — dlatego wartości własne są zespolone!",
+          shear: "Ścinanie jest izomorfizmem (det = 1, pole się nie zmienia!), ale dla k ≠ 0 NIE jest diagonalizowalne — ma tylko jedną niezależną prostą własną!",
+          reflect: "Odbicie ma zawsze det = −1 i wartości własne +1 oraz −1. Złożone samo ze sobą (M²) zawsze wraca do identyczności I!",
+          proj: "Rzut z jedną jedynką ma det = 0 (znika monomorfizm, epimorfizm i izomorfizm). Dla λ = 1 mamy M² = M — ponowny rzut nic już nie zmienia!",
+          squeeze: gal.squeezeMode === "hyper"
+            ? "Iloczyn wartości własnych λ₁ · λ₂ = k · (1/k) = 1, więc pole kwadratu jednostkowego nigdy się nie zmienia!"
+            : "Promienie światła (1, 1) i (1, −1) to wektory własne macierzy Lorentza — ich wartości własne 1/k i k to efekt Dopplera!",
+          spiral: "Liczba zespolona a + bi to tak naprawdę macierz 2×2 [[a, −b], [b, a]].",
+          custom: !isIso ? "det = 0! Zniknął wymiar — macierz odwrotna M⁻¹ nie istnieje." : "Wyślij tę macierz do zakładki Diagonalizacja, aby zobaczyć jej rozkład P·D·P⁻¹."
+        };
+        document.getElementById("galWhatText").textContent = whatMap[gal.preset];
+        document.getElementById("galCuriosityText").textContent = curMap[gal.preset];
+
+        document.getElementById("galUndoBtn").disabled = gal.historyStack.length <= 1;
+        document.getElementById("galInvBtn").disabled = !matInv(gal.M);
+
+        const hBox = document.getElementById("galHistoryChips");
+        hBox.innerHTML = "";
+        gal.historyStack.forEach((it, idx) => {
+          if (idx > 0) { const a = document.createElement("span"); a.style.color = "#64748b"; a.textContent = "→"; hBox.appendChild(a); }
+          const ch = document.createElement("button"); ch.type = "button";
+          ch.className = "h-chip mono" + (idx === gal.historyStack.length - 1 ? " active" : "");
+          ch.textContent = idx === 0 ? "I (k=0)" : (info.pure ? `M^${idx}` : it.label);
+          ch.addEventListener("click", () => {
+            if (idx === gal.historyStack.length - 1) return;
+            const prev = galCurrentC();
+            gal.historyStack = gal.historyStack.slice(0, idx + 1);
+            galStartAnim(prev, galCurrentC(), 0.48);
+            galUpdateUI();
+          });
+          hBox.appendChild(ch);
+        });
+
+        galUpdateUTrace();
+        galRender();
+      }
+
+      function galRender() {
+        if (!fitCanvas(galCanvas, galStage)) return;
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const C = gal.displayC;
+        const coord = makeCoord(galCanvas, 4.0);
+        const ctx = galCtx;
+
+        ctx.clearRect(0, 0, coord.w, coord.h);
+        ctx.fillStyle = "#06090f";
+        ctx.fillRect(0, 0, coord.w, coord.h);
+
+        drawAxesAndGrid(ctx, coord, dpr, "x", "y", 48 * dpr);
+
+        if (gal.showCircle) {
+          ctx.save();
+          ctx.strokeStyle = "rgba(148, 163, 184, 0.32)";
+          ctx.lineWidth = 1.4 * dpr;
+          ctx.setLineDash([4 * dpr, 4 * dpr]);
+          ctx.beginPath();
+          ctx.arc(coord.cx, coord.cy, coord.scale, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        if (gal.showGrid) {
+          const G = 7;
+          for (let i = -G; i <= G; i++) {
+            const col = i === 0 ? "rgba(56, 189, 248, 0.32)" : "rgba(56, 189, 248, 0.14)";
+            const a1 = matVec(C, { x: i, y: -G }), a2 = matVec(C, { x: i, y: G });
+            drawSeg(ctx, coord, a1.x, a1.y, a2.x, a2.y, col, 1 * dpr);
+            const b1 = matVec(C, { x: -G, y: i }), b2 = matVec(C, { x: G, y: i });
+            drawSeg(ctx, coord, b1.x, b1.y, b2.x, b2.y, col, 1 * dpr);
+          }
+        }
+
+        if (gal.preset === "reflect") {
+          const r = gal.reflectDeg * Math.PI / 180;
+          drawSeg(ctx, coord, -8 * Math.cos(r), -8 * Math.sin(r), 8 * Math.cos(r), 8 * Math.sin(r), "rgba(250,204,21,0.7)", 1.9 * dpr, [6 * dpr, 4 * dpr]);
+        } else if (gal.preset === "proj") {
+          const r = gal.projDeg * Math.PI / 180, dx = Math.cos(r) * 8, dy = Math.sin(r) * 8;
+          drawSeg(ctx, coord, -dx, -dy, dx, dy, "rgba(74,222,128,0.85)", 2.4 * dpr);
+          drawSeg(ctx, coord, dy, -dx, -dy, dx, "rgba(167,139,250,0.85)", 2 * dpr, [6 * dpr, 4 * dpr]);
+        } else if (gal.showEigen) {
+          const eig = analyzeEigen(gal.M);
+          if (eig.type !== "scalar") {
+            eig.vectors.forEach((v) => drawSeg(ctx, coord, -8 * v.x, -8 * v.y, 8 * v.x, 8 * v.y, "rgba(74,222,128,0.38)", 1.4 * dpr, [5 * dpr, 5 * dpr]));
+          }
+        }
+
+        if (gal.showGhosts && gal.historyStack.length > 1) {
+          const n = gal.historyStack.length;
+          for (let i = 0; i < n - 1; i++) {
+            drawSquareAndF(ctx, coord, gal.historyStack[i].C, 0.16 + 0.34 * (i / Math.max(1, n - 1)), dpr, true);
+          }
+        }
+
+        if (gal.showTrail && gal.historyStack.length > 1) {
+          ctx.save();
+          ctx.strokeStyle = "rgba(250, 204, 21, 0.52)";
+          ctx.lineWidth = 1.6 * dpr;
+          ctx.beginPath();
+          gal.historyStack.forEach((it, idx) => {
+            const p = matVec(it.C, gal.u), sp = coord.toScreen(p.x, p.y);
+            if (idx === 0) ctx.moveTo(sp.x, sp.y); else ctx.lineTo(sp.x, sp.y);
+          });
+          const curP = matVec(C, gal.u), curSp = coord.toScreen(curP.x, curP.y);
+          ctx.lineTo(curSp.x, curSp.y);
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        drawSquareAndF(ctx, coord, C, 1, dpr, false);
+
+        drawArrow(ctx, coord, C[0][0], C[1][0], "#4ade80", 3.1 * dpr, "e₁", dpr);
+        drawArrow(ctx, coord, C[0][1], C[1][1], "#f87171", 3.1 * dpr, "e₂", dpr);
+
+        const cu = matVec(C, gal.u);
+        const angU = Math.atan2(cu.y, cu.x);
+        if (Math.hypot(cu.x, cu.y) > 0.3) {
+          ctx.save();
+          ctx.strokeStyle = "rgba(250, 204, 21, 0.68)";
+          ctx.lineWidth = 1.6 * dpr;
+          ctx.beginPath();
+          ctx.arc(coord.cx, coord.cy, 0.42 * coord.scale, 0, -angU, angU > 0);
+          ctx.stroke();
+          ctx.restore();
+        }
+        drawArrow(ctx, coord, cu.x, cu.y, "#facc15", 3 * dpr, "u", dpr);
+
+        const tip = coord.toScreen(cu.x, cu.y);
+        ctx.save();
+        ctx.beginPath(); ctx.arc(tip.x, tip.y, 7.5 * dpr, 0, Math.PI * 2);
+        ctx.fillStyle = "rgba(250, 204, 21, 0.22)";
+        ctx.strokeStyle = "#facc15"; ctx.lineWidth = 1.8 * dpr;
+        ctx.fill(); ctx.stroke();
+        ctx.restore();
+
+        ctx.save(); ctx.fillStyle = "#ffffff";
+        ctx.beginPath(); ctx.arc(coord.cx, coord.cy, 3.6 * dpr, 0, Math.PI * 2); ctx.fill(); ctx.restore();
+
+        document.getElementById("galHudI").textContent = `${fmt(C[0][0])}, ${fmt(C[1][0])}`;
+        document.getElementById("galHudJ").textContent = `${fmt(C[0][1])}, ${fmt(C[1][1])}`;
+        document.getElementById("galHudDet").textContent = `det = ${fmt(matDet(C))}`;
+        document.getElementById("galHudU0").textContent = `${fmt(gal.u.x)}, ${fmt(gal.u.y)}`;
+        document.getElementById("galHudU").textContent = `${fmt(cu.x)}, ${fmt(cu.y)}`;
+        document.getElementById("galUNowLbl").textContent = `teraz (t=${Math.round(gal.animT * 100)}%): (${fmt(cu.x)}, ${fmt(cu.y)})`;
+      }
+
+      attachDragWorld(galCanvas, () => 4.0, (wx, wy) => {
+        const inv = matInv(gal.displayC);
+        gal.u = inv ? matVec(inv, { x: wx, y: wy }) : { x: wx, y: wy };
+        galUpdateUTrace();
+        galRender();
+      });
+
+      document.getElementById("galPresetRow").querySelectorAll(".preset-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          document.getElementById("galPresetRow").querySelectorAll(".preset-btn").forEach((b) => b.classList.remove("active"));
+          btn.classList.add("active");
+          gal.preset = btn.dataset.preset;
+          if (gal.preset === "rot90") gal.rotDeg = 90;
+          galRenderParamPanel();
+          galResetToSingleM(true);
+        });
+      });
+
+      document.getElementById("galAnimBtn").addEventListener("click", () => {
+        const fromM = gal.historyStack.length >= 2 ? gal.historyStack[gal.historyStack.length - 2].C : I2;
+        galStartAnim(fromM, galCurrentC(), 0.75);
+      });
+      document.getElementById("galResetT0Btn").addEventListener("click", () => {
+        gal.animActive = false; gal.animT = 0; gal.displayC = matClone(gal.animFrom);
+        galScrubSlider.setValue(0); galUpdateHudBottom(); galRender();
+      });
+      function galDoUndo() {
+        if (gal.historyStack.length <= 1) return;
+        const prev = galCurrentC(); gal.historyStack.pop();
+        galStartAnim(prev, galCurrentC(), 0.45); galUpdateUI();
+      }
+      document.getElementById("galUndoBtn").addEventListener("click", galDoUndo);
+      document.getElementById("galApplyBtn").addEventListener("click", () => {
+        if (gal.historyStack.length >= 16) return;
+        const cur = galCurrentC(), next = matMul(gal.M, cur);
+        gal.historyStack.push({ C: next, label: galOpLabel(), kind: "M" });
+        galStartAnim(cur, next, 0.55); galUpdateUI();
+      });
+      document.getElementById("galInvBtn").addEventListener("click", () => {
+        const inv = matInv(gal.M); if (!inv) return;
+        const cur = galCurrentC(), next = matMul(inv, cur);
+        gal.historyStack.push({ C: next, label: galOpLabel() + "⁻¹", kind: "inv" });
+        galStartAnim(cur, next, 0.55); galUpdateUI();
+      });
+      document.getElementById("galResetBtn").addEventListener("click", () => {
+        const cur = galCurrentC();
+        gal.historyStack = [{ C: matClone(I2), label: "I (k=0)", kind: "I" }];
+        galStartAnim(cur, I2, 0.45); galUpdateUI();
+      });
+      document.getElementById("galClearTrailBtn").addEventListener("click", () => {
+        gal.historyStack = [{ C: matClone(I2), label: "I (k=0)", kind: "I" }, { C: matClone(gal.M), label: galOpLabel(), kind: "M" }];
+        galUpdateUI();
+      });
+      document.getElementById("galLoopBtn").addEventListener("click", (e) => {
+        gal.loop = !gal.loop; e.currentTarget.classList.toggle("primary", gal.loop);
+        if (gal.loop && !gal.animActive) galStartAnim(gal.animFrom, galCurrentC(), 0.85);
+      });
+      document.getElementById("galSpeedChips").querySelectorAll(".chip").forEach((b) => {
+        b.addEventListener("click", () => {
+          gal.speed = Number(b.dataset.spd); galSpeedSlider.setValue(gal.speed);
+          document.getElementById("galSpeedChips").querySelectorAll(".chip").forEach((x) => x.classList.remove("active"));
+          b.classList.add("active");
+        });
+      });
+      document.getElementById("galPropsToggle").querySelectorAll("button").forEach((b) => {
+        b.addEventListener("click", () => {
+          document.getElementById("galPropsToggle").querySelectorAll("button").forEach((x) => x.classList.remove("active"));
+          b.classList.add("active"); gal.propsTarget = b.dataset.t; galUpdateUI();
+        });
+      });
+      document.getElementById("galChkGhosts").addEventListener("change", (e) => { gal.showGhosts = e.target.checked; galRender(); });
+      document.getElementById("galChkTrail").addEventListener("change", (e) => { gal.showTrail = e.target.checked; galRender(); });
+      document.getElementById("galChkGrid").addEventListener("change", (e) => { gal.showGrid = e.target.checked; galRender(); });
+      document.getElementById("galChkCircle").addEventListener("change", (e) => { gal.showCircle = e.target.checked; galRender(); });
+      document.getElementById("galChkEigen").addEventListener("change", (e) => { gal.showEigen = e.target.checked; galRender(); });
+
+      window.addEventListener("keydown", (e) => {
+        if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "z" && activeModule === "gallery") {
+          const tag = (e.target && e.target.tagName) || "";
+          if (tag !== "INPUT" && tag !== "TEXTAREA") { e.preventDefault(); galDoUndo(); }
+        }
+      });
+
+      /* =======================================================================
+         MODULE 2: DIAGONALIZACJA (1:1 z geometria_diagonalizacji_a_p_d_p.html
+         + interaktywność z Galerią 2×2 i Transformacją Lorentza)
+         ======================================================================= */
+      const diagModule = (function () {
+        const diagRoot = document.getElementById("mod-diag");
+
+        const PRESETS = [
+          {
+            id: "sym45",
+            name: "Symetryczna (obrót 45°)",
+            A: [[2, 1], [1, 2]],
+            P: [[1, -1], [1, 1]],
+            Pinv: [[0.5, 0.5], [-0.5, 0.5]],
+            PinvFactor: "½",
+            PinvDisplay: [["1", "1"], ["-1", "1"]],
+            l1: 3,
+            l2: 1,
+            polarRotation: true,
+            polarAngle: Math.PI / 4,
+            polarScale: Math.SQRT2,
+            diagR: true,
+            desc: "W układzie (x, y) wygląda jak dziwne skośne rozciąganie. Przez diagonalizację widać: obrót o −45°, wydłużenie 3× wzdłuż osi x (oś y bez zmian), obrót z powrotem o +45°."
+          },
+          {
+            id: "oblique",
+            name: "Skośne rozciąganie",
+            A: [[5, -4], [2, -1]],
+            P: [[2, 1], [1, 1]],
+            Pinv: [[1, -1], [-1, 2]],
+            PinvFactor: "",
+            PinvDisplay: [["1", "-1"], ["-1", "2"]],
+            l1: 3,
+            l2: 1,
+            polarRotation: false,
+            diagR: true,
+            desc: "Wektory własne nie są nawet prostopadłe! Mimo to P⁻¹ prostuje skośną siatkę na zwykłe osie x, y, D skaluje ją 3× i 1×, a P wraca do pierwotnych kątów."
+          },
+          {
+            id: "reflect",
+            name: "Skośna + odbicie (λ₂ < 0)",
+            A: [[3, -2], [2, -2]],
+            P: [[2, 1], [1, 2]],
+            Pinv: [[2 / 3, -1 / 3], [-1 / 3, 2 / 3]],
+            PinvFactor: "⅓",
+            PinvDisplay: [["2", "-1"], ["-1", "2"]],
+            l1: 2,
+            l2: -1,
+            polarRotation: false,
+            diagR: true,
+            desc: "Jedna oś własna jest wydłużana 2×, druga odbijana (−1×). W środku widać samo odbicie względem osi x i rozciągnięcie!"
+          },
+          {
+            id: "singular",
+            name: "Spłaszczenie (λ₂ = 0, brak izomorfizmu)",
+            A: [[1, 1], [1, 1]],
+            P: [[1, -1], [1, 1]],
+            Pinv: [[0.5, 0.5], [-0.5, 0.5]],
+            PinvFactor: "½",
+            PinvDisplay: [["1", "1"], ["-1", "1"]],
+            l1: 2,
+            l2: 0,
+            polarRotation: true,
+            polarAngle: Math.PI / 4,
+            polarScale: Math.SQRT2,
+            diagR: true,
+            desc: "Diagonalizowalna, ale NIE jest izomorfizmem! W kroku D cała oś y zostaje zgnieciona do zera (wpada do jądra), a wszystko trafia na prostą."
+          }
+        ];
+
+        const state = {
+          presetIdx: 0,
+          external: null,
+          externalSource: "",
+          power: 1,
+          t: 0,
+          playing: true,
+          speed: 1,
+          pauseTimer: 0,
+          lastPausedAt: -1,
+          u: { x: 1, y: 0 },
+          dragging: false,
+          dragCanvas: null,
+          showEigenGrid: true,
+          showStdGrid: true,
+          showUnitSquare: true,
+          showTestVec: true
+        };
+
+        const dI2 = [[1, 0], [0, 1]];
+
+        function dMatMul(M, N) {
+          return [
+            [M[0][0] * N[0][0] + M[0][1] * N[1][0], M[0][0] * N[0][1] + M[0][1] * N[1][1]],
+            [M[1][0] * N[0][0] + M[1][1] * N[1][0], M[1][0] * N[0][1] + M[1][1] * N[1][1]]
+          ];
+        }
+
+        function dMatVec(M, v) {
+          return {
+            x: M[0][0] * v.x + M[0][1] * v.y,
+            y: M[1][0] * v.x + M[1][1] * v.y
+          };
+        }
+
+        function dMatDet(M) {
+          return M[0][0] * M[1][1] - M[0][1] * M[1][0];
+        }
+
+        function dMatInterp(M, N, s) {
+          return [
+            [M[0][0] + (N[0][0] - M[0][0]) * s, M[0][1] + (N[0][1] - M[0][1]) * s],
+            [M[1][0] + (N[1][0] - M[1][0]) * s, M[1][1] + (N[1][1] - M[1][1]) * s]
+          ];
+        }
+
+        function polarRotScaleInterp(angleEnd, scaleEnd, s) {
+          const theta = angleEnd * s;
+          const r = 1 + (scaleEnd - 1) * s;
+          const c = Math.cos(theta) * r;
+          const sn = Math.sin(theta) * r;
+          return [[c, -sn], [sn, c]];
+        }
+
+        function smoothstep(x) {
+          const c = Math.max(0, Math.min(1, x));
+          return c * c * (3 - 2 * c);
+        }
+
+        function dFmt(n) {
+          if (!Number.isFinite(n) || Math.abs(n) < 1e-6) return "0";
+          const r = Math.round(n * 100) / 100;
+          if (Math.abs(r) < 1e-6) return "0";
+          return Number.isInteger(r) ? String(r) : r.toFixed(2).replace(/\.?0+$/, "");
+        }
+
+        function buildExternalPreset(M, sourceLabel, sourceKind) {
+          const A = matClone(M);
+          const eig = analyzeEigen(A);
+          if (eig.diagR) {
+            let P = matClone(eig.P);
+            if (dMatDet(P) < 0) {
+              P = [[P[0][0], -P[0][1]], [P[1][0], -P[1][1]]];
+            }
+            const Pinv = matInv(P);
+            const dot12 = P[0][0] * P[0][1] + P[1][0] * P[1][1];
+            const n1 = Math.hypot(P[0][0], P[1][0]);
+            const n2 = Math.hypot(P[0][1], P[1][1]);
+            const isPureRot = Math.abs(dot12) < 1e-4 && Math.abs(n1 - 1) < 1e-4 && Math.abs(n2 - 1) < 1e-4 && dMatDet(P) > 0;
+            const rotAngle = isPureRot ? Math.atan2(P[1][0], P[0][0]) : 0;
+
+            return {
+              id: "external",
+              name: sourceLabel,
+              sourceKind,
+              A,
+              P,
+              Pinv,
+              PinvFactor: "",
+              PinvDisplay: [
+                [dFmt(Pinv[0][0]), dFmt(Pinv[0][1])],
+                [dFmt(Pinv[1][0]), dFmt(Pinv[1][1])]
+              ],
+              l1: eig.l1,
+              l2: eig.l2,
+              polarRotation: isPureRot,
+              polarAngle: rotAngle,
+              polarScale: 1,
+              diagR: true,
+              eigType: eig.type,
+              desc: `${sourceLabel}: macierz jest diagonalizowalna nad ℝ (λ₁ = ${dFmt(eig.l1)}, λ₂ = ${dFmt(eig.l2)}). P⁻¹ prostuje osie własne na osie x, y, D skaluje wzdłuż nich, a P wraca do pierwotnego układu.`
+            };
+          } else {
+            const vSingle = eig.vectors && eig.vectors[0] ? eig.vectors[0] : null;
+            return {
+              id: "external",
+              name: sourceLabel,
+              sourceKind,
+              A,
+              P: dI2,
+              Pinv: dI2,
+              PinvFactor: "",
+              PinvDisplay: [["1", "0"], ["0", "1"]],
+              l1: eig.l1 || 0,
+              l2: eig.l2 || 0,
+              re: eig.re || 0,
+              im: eig.im || 0,
+              singleVec: vSingle,
+              polarRotation: false,
+              diagR: false,
+              eigType: eig.type,
+              desc: eig.type === "complex"
+                ? `${sourceLabel}: wartości własne są zespolone (${dFmt(eig.re)} ± ${dFmt(eig.im)}i) — brak rzeczywistych kierunków własnych, więc nad ℝ nie istnieje rozkład P · D · P⁻¹.`
+                : `${sourceLabel}: macierz ma podwójną wartość własną λ = ${dFmt(eig.l1)}, ale tylko jeden niezależny kierunek własny (blok Jordana) — nie da się zbudować odwracalnej bazy P.`
+            };
+          }
+        }
+
+        function getActiveData() {
+          const p = (state.presetIdx === -1 && state.external) ? state.external : PRESETS[Math.max(0, state.presetIdx)];
+          const k = state.power;
+          const Ak = k === 1 ? p.A : dMatMul(p.A, p.A);
+          const l1k = Math.pow(p.l1, k);
+          const l2k = Math.pow(p.l2, k);
+          const Dk = [[l1k, 0], [0, l2k]];
+          const v1 = { x: p.P[0][0], y: p.P[1][0] };
+          const v2 = { x: p.P[0][1], y: p.P[1][1] };
+          return { p, k, Ak, l1k, l2k, Dk, v1, v2 };
+        }
+
+        function getMatricesAt(t) {
+          const { p, Ak, l1k, l2k, Dk } = getActiveData();
+          const M_left = dMatInterp(dI2, Ak, smoothstep(t));
+
+          if (!p.diagR) {
+            return { M_left, M_right: M_left, phase: 2, sLocal: smoothstep(t) };
+          }
+
+          let M_right, phase, sLocal;
+          const ang = p.polarAngle !== undefined ? p.polarAngle : Math.PI / 4;
+          const scl = p.polarScale !== undefined ? p.polarScale : Math.SQRT2;
+          if (t <= 1 / 3) {
+            phase = 1;
+            sLocal = smoothstep(t * 3);
+            const PinvStep = p.polarRotation
+              ? polarRotScaleInterp(-ang, 1 / scl, sLocal)
+              : dMatInterp(dI2, p.Pinv, sLocal);
+            M_right = PinvStep;
+          } else if (t <= 2 / 3) {
+            phase = 2;
+            sLocal = smoothstep((t - 1 / 3) * 3);
+            const Ds = [[1 + sLocal * (l1k - 1), 0], [0, 1 + sLocal * (l2k - 1)]];
+            M_right = dMatMul(Ds, p.Pinv);
+          } else {
+            phase = 3;
+            sLocal = smoothstep((t - 2 / 3) * 3);
+            const PStep = p.polarRotation
+              ? polarRotScaleInterp(ang, scl, sLocal)
+              : dMatInterp(dI2, p.P, sLocal);
+            M_right = dMatMul(PStep, dMatMul(Dk, p.Pinv));
+          }
+
+          return { M_left, M_right, phase, sLocal };
+        }
+
+        const leftCanvas = document.getElementById("leftCanvas");
+        const rightCanvas = document.getElementById("rightCanvas");
+        const leftCtx = leftCanvas.getContext("2d");
+        const rightCtx = rightCanvas.getContext("2d");
+        const leftStage = document.getElementById("leftStage");
+        const rightStage = document.getElementById("rightStage");
+
+        const presetButtonsEl = document.getElementById("presetButtons");
+        const presetDescEl = document.getElementById("presetDesc");
+        const headerEqEl = document.getElementById("headerEq");
+        const leftTitleEl = document.getElementById("leftTitle");
+        const rightTitleEl = document.getElementById("rightTitle");
+        const leftDetPill = document.getElementById("leftDetPill");
+        const leftBadge = document.getElementById("leftBadge");
+        const rightBadge = document.getElementById("rightBadge");
+        const matchBadge = document.getElementById("matchBadge");
+        const leftDragHint = document.getElementById("leftDragHint");
+
+        const pillP1 = document.getElementById("pillP1");
+        const pillP2 = document.getElementById("pillP2");
+        const pillP3 = document.getElementById("pillP3");
+
+        const playBtn = document.getElementById("playBtn");
+        const resetBtn = document.getElementById("resetBtn");
+        const step1Btn = document.getElementById("step1Btn");
+        const step2Btn = document.getElementById("step2Btn");
+        const endBtn = document.getElementById("endBtn");
+        const tSlider = document.getElementById("tSlider");
+        const tReadout = document.getElementById("tReadout");
+        const pow1Btn = document.getElementById("pow1Btn");
+        const pow2Btn = document.getElementById("pow2Btn");
+
+        const chkEigenGrid = document.getElementById("chkEigenGrid");
+        const chkStdGrid = document.getElementById("chkStdGrid");
+        const chkUnitSquare = document.getElementById("chkUnitSquare");
+        const chkTestVec = document.getElementById("chkTestVec");
+
+        const eqRowEl = document.getElementById("eqRow");
+        const eigenInfoEl = document.getElementById("eigenInfo");
+        const detTargetEl = document.getElementById("detTarget");
+        const detLeftEl = document.getElementById("detLeft");
+        const detRightEl = document.getElementById("detRight");
+
+        const traceP1El = document.getElementById("traceP1");
+        const traceP2El = document.getElementById("traceP2");
+        const traceP3El = document.getElementById("traceP3");
+        const valUEl = document.getElementById("valU");
+        const valP1El = document.getElementById("valP1");
+        const valP2El = document.getElementById("valP2");
+        const valP3El = document.getElementById("valP3");
+        const outLabelEl = document.getElementById("outLabel");
+        const comboNoteEl = document.getElementById("comboNote");
+        const uV1Btn = document.getElementById("uV1Btn");
+
+        function resizeCanvas(canvas, stage) {
+          const dpr = Math.min(window.devicePixelRatio || 1, 2);
+          const w = stage.clientWidth;
+          const h = stage.clientHeight;
+          if (w <= 0 || h <= 0) return false;
+          const tw = Math.round(w * dpr), th = Math.round(h * dpr);
+          if (canvas.width !== tw || canvas.height !== th) {
+            canvas.width = tw;
+            canvas.height = th;
+          }
+          return true;
+        }
+
+        const diagRO = new ResizeObserver(() => {
+          if (diagRoot.classList.contains("active")) {
+            resizeCanvas(leftCanvas, leftStage);
+            resizeCanvas(rightCanvas, rightStage);
+            render();
+          }
+        });
+        diagRO.observe(leftStage);
+        diagRO.observe(rightStage);
+
+        function getWorldRange() {
+          const base = state.power === 2 ? 7.2 : 4.6;
+          if (state.presetIdx === -1 && state.external) {
+            const { Ak } = getActiveData();
+            const mx = Math.max(Math.abs(Ak[0][0]), Math.abs(Ak[0][1]), Math.abs(Ak[1][0]), Math.abs(Ak[1][1]), 2.5);
+            return Math.min(18, Math.max(base, mx * 1.45));
+          }
+          return base;
+        }
+
+        function dMakeCoord(canvas) {
+          const w = canvas.width;
+          const h = canvas.height;
+          const range = getWorldRange();
+          const scale = Math.min(w, h) / (range * 2);
+          const cx = w / 2;
+          const cy = h / 2;
+          return {
+            w, h, scale, cx, cy,
+            toScreen(x, y) {
+              return { x: cx + x * scale, y: cy - y * scale };
+            },
+            toWorld(sx, sy) {
+              return { x: (sx - cx) / scale, y: (cy - sy) / scale };
+            }
+          };
+        }
+
+        function drawLineWorld(ctx, coord, x1, y1, x2, y2, color, width, dash = null) {
+          const a = coord.toScreen(x1, y1);
+          const b = coord.toScreen(x2, y2);
+          ctx.save();
+          ctx.strokeStyle = color;
+          ctx.lineWidth = width;
+          if (dash) ctx.setLineDash(dash);
+          ctx.beginPath();
+          ctx.moveTo(a.x, a.y);
+          ctx.lineTo(b.x, b.y);
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        function dDrawArrow(ctx, coord, x, y, color, width, label = null, dpr = 1, labelOffset = { x: 10, y: -10 }) {
+          const start = coord.toScreen(0, 0);
+          const end = coord.toScreen(x, y);
+          const dx = end.x - start.x;
+          const dy = end.y - start.y;
+          const len = Math.hypot(dx, dy);
+
+          ctx.save();
+          ctx.strokeStyle = color;
+          ctx.fillStyle = color;
+          ctx.lineWidth = width;
+          ctx.lineCap = "round";
+
+          if (len > 3) {
+            const angle = Math.atan2(dy, dx);
+            const headLen = Math.min(13 * dpr, len * 0.45);
+            ctx.beginPath();
+            ctx.moveTo(start.x, start.y);
+            ctx.lineTo(end.x - Math.cos(angle) * (headLen * 0.65), end.y - Math.sin(angle) * (headLen * 0.65));
+            ctx.stroke();
+
+            ctx.beginPath();
+            ctx.moveTo(end.x, end.y);
+            ctx.lineTo(end.x - headLen * Math.cos(angle - Math.PI / 6.5), end.y - headLen * Math.sin(angle - Math.PI / 6.5));
+            ctx.lineTo(end.x - headLen * Math.cos(angle + Math.PI / 6.5), end.y - headLen * Math.sin(angle + Math.PI / 6.5));
+            ctx.closePath();
+            ctx.fill();
+          } else {
+            ctx.beginPath();
+            ctx.arc(end.x, end.y, 4.5 * dpr, 0, Math.PI * 2);
+            ctx.fill();
+          }
+
+          if (label) {
+            ctx.font = `700 ${Math.round(13 * dpr)}px system-ui, -apple-system, sans-serif`;
+            ctx.textAlign = "center";
+            ctx.textBaseline = "middle";
+            ctx.shadowColor = "rgba(11, 16, 32, 0.95)";
+            ctx.shadowBlur = 6 * dpr;
+            ctx.fillText(label, end.x + labelOffset.x * dpr, end.y + labelOffset.y * dpr);
+          }
+          ctx.restore();
+        }
+
+        function drawScene(ctx, canvas, M, options) {
+          const dpr = Math.min(window.devicePixelRatio || 1, 2);
+          const coord = dMakeCoord(canvas);
+          const { w, h } = coord;
+          const { p, v1, v2 } = getActiveData();
+          const isPhase2 = options.highlightAxes === true && p.diagR;
+
+          ctx.clearRect(0, 0, w, h);
+
+          const grad = ctx.createRadialGradient(coord.cx, coord.cy, 20, coord.cx, coord.cy, Math.max(w, h) * 0.65);
+          grad.addColorStop(0, "#101830");
+          grad.addColorStop(1, "#090e1c");
+          ctx.fillStyle = grad;
+          ctx.fillRect(0, 0, w, h);
+
+          const maxTick = Math.ceil(getWorldRange()) + 2;
+          for (let i = -maxTick; i <= maxTick; i++) {
+            if (i === 0) continue;
+            drawLineWorld(ctx, coord, i, -maxTick, i, maxTick, "#17213a", 1 * dpr);
+            drawLineWorld(ctx, coord, -maxTick, i, maxTick, i, "#17213a", 1 * dpr);
+          }
+
+          const xAxisColor = isPhase2 ? "rgba(45, 212, 191, 0.85)" : "#3b4c73";
+          const yAxisColor = isPhase2 ? "rgba(251, 113, 133, 0.85)" : "#3b4c73";
+          const axisWidth = isPhase2 ? 2.4 * dpr : 1.5 * dpr;
+          drawLineWorld(ctx, coord, -maxTick, 0, maxTick, 0, xAxisColor, axisWidth);
+          drawLineWorld(ctx, coord, 0, -maxTick, 0, maxTick, yAxisColor, axisWidth);
+
+          ctx.save();
+          ctx.fillStyle = "#64748b";
+          ctx.font = `600 ${Math.round(10 * dpr)}px ui-monospace, monospace`;
+          ctx.textAlign = "center";
+          ctx.textBaseline = "top";
+          const stepTick = getWorldRange() > 6 ? 2 : 1;
+          for (let i = -6 * stepTick; i <= 6 * stepTick; i += stepTick) {
+            if (i === 0) continue;
+            const ptX = coord.toScreen(i, 0);
+            if (ptX.x > 16 && ptX.x < w - 16) {
+              ctx.fillText(String(i), ptX.x, ptX.y + 5 * dpr);
+            }
+            const ptY = coord.toScreen(0, i);
+            if (ptY.y > 16 && ptY.y < h - 16) {
+              ctx.textAlign = "right";
+              ctx.textBaseline = "middle";
+              ctx.fillText(String(i), ptY.x - 6 * dpr, ptY.y);
+              ctx.textAlign = "center";
+              ctx.textBaseline = "top";
+            }
+          }
+          ctx.fillStyle = isPhase2 ? "#fde047" : "#94a3b8";
+          ctx.font = `700 ${Math.round(12 * dpr)}px system-ui, sans-serif`;
+          ctx.fillText("x", w - 14 * dpr, coord.cy - 18 * dpr);
+          ctx.fillText("y", coord.cx + 12 * dpr, 12 * dpr);
+          ctx.restore();
+
+          if (state.showStdGrid) {
+            const g = 6;
+            for (let i = -g; i <= g; i++) {
+              const alpha = i === 0 ? 0.55 : 0.22;
+              const width = i === 0 ? 1.8 * dpr : 1 * dpr;
+              const p1 = dMatVec(M, { x: i, y: -g });
+              const p2 = dMatVec(M, { x: i, y: g });
+              drawLineWorld(ctx, coord, p1.x, p1.y, p2.x, p2.y, `rgba(56, 189, 248, ${alpha})`, width);
+
+              const q1 = dMatVec(M, { x: -g, y: i });
+              const q2 = dMatVec(M, { x: g, y: i });
+              drawLineWorld(ctx, coord, q1.x, q1.y, q2.x, q2.y, `rgba(56, 189, 248, ${alpha})`, width);
+            }
+          }
+
+          if (state.showEigenGrid && p.diagR) {
+            const g = 5;
+            for (let i = -g; i <= g; i++) {
+              const alpha = i === 0 ? 0.65 : 0.26;
+              const width = i === 0 ? 1.9 * dpr : 1.1 * dpr;
+              const a1 = { x: i * v2.x - g * v1.x, y: i * v2.y - g * v1.y };
+              const a2 = { x: i * v2.x + g * v1.x, y: i * v2.y + g * v1.y };
+              const ta1 = dMatVec(M, a1);
+              const ta2 = dMatVec(M, a2);
+              drawLineWorld(ctx, coord, ta1.x, ta1.y, ta2.x, ta2.y, `rgba(45, 212, 191, ${alpha})`, width);
+
+              const b1 = { x: i * v1.x - g * v2.x, y: i * v1.y - g * v2.y };
+              const b2 = { x: i * v1.x + g * v2.x, y: i * v1.y + g * v2.y };
+              const tb1 = dMatVec(M, b1);
+              const tb2 = dMatVec(M, b2);
+              drawLineWorld(ctx, coord, tb1.x, tb1.y, tb2.x, tb2.y, `rgba(251, 113, 133, ${alpha})`, width);
+            }
+          }
+
+          if (options.showFixedEigenLines) {
+            if (p.diagR) {
+              drawLineWorld(ctx, coord, -8 * v1.x, -8 * v1.y, 8 * v1.x, 8 * v1.y, "rgba(45, 212, 191, 0.28)", 1.3 * dpr, [5 * dpr, 5 * dpr]);
+              drawLineWorld(ctx, coord, -8 * v2.x, -8 * v2.y, 8 * v2.x, 8 * v2.y, "rgba(251, 113, 133, 0.28)", 1.3 * dpr, [5 * dpr, 5 * dpr]);
+            } else if (p.singleVec) {
+              drawLineWorld(ctx, coord, -8 * p.singleVec.x, -8 * p.singleVec.y, 8 * p.singleVec.x, 8 * p.singleVec.y, "rgba(45, 212, 191, 0.45)", 1.6 * dpr, [5 * dpr, 5 * dpr]);
+            }
+          }
+
+          if (state.showUnitSquare) {
+            const det = dMatDet(M);
+            const p0 = coord.toScreen(0, 0);
+            const c1 = dMatVec(M, { x: 1, y: 0 });
+            const c2 = dMatVec(M, { x: 1, y: 1 });
+            const c3 = dMatVec(M, { x: 0, y: 1 });
+            const p1 = coord.toScreen(c1.x, c1.y);
+            const p2 = coord.toScreen(c2.x, c2.y);
+            const p3 = coord.toScreen(c3.x, c3.y);
+
+            const isNeg = det < -0.01;
+            const isZero = Math.abs(det) <= 0.03;
+            ctx.save();
+            ctx.beginPath();
+            ctx.moveTo(p0.x, p0.y);
+            ctx.lineTo(p1.x, p1.y);
+            ctx.lineTo(p2.x, p2.y);
+            ctx.lineTo(p3.x, p3.y);
+            ctx.closePath();
+
+            if (isZero) {
+              ctx.strokeStyle = "#facc15";
+              ctx.lineWidth = 2.5 * dpr;
+              ctx.stroke();
+            } else {
+              ctx.fillStyle = isNeg ? "rgba(248, 113, 113, 0.22)" : "rgba(99, 102, 241, 0.22)";
+              ctx.strokeStyle = isNeg ? "rgba(248, 113, 113, 0.85)" : "rgba(129, 140, 248, 0.85)";
+              ctx.lineWidth = 1.6 * dpr;
+              ctx.fill();
+              ctx.stroke();
+            }
+            ctx.restore();
+          }
+
+          if (p.diagR) {
+            const tv1 = dMatVec(M, v1);
+            const tv2 = dMatVec(M, v2);
+            dDrawArrow(ctx, coord, tv1.x, tv1.y, "#2dd4bf", 3.2 * dpr, "v₁", dpr, { x: 12, y: -12 });
+            dDrawArrow(ctx, coord, tv2.x, tv2.y, "#fb7185", 3.2 * dpr, "v₂", dpr, { x: -12, y: -12 });
+          } else if (p.singleVec) {
+            const sv = dMatVec(M, p.singleVec);
+            dDrawArrow(ctx, coord, sv.x, sv.y, "#2dd4bf", 3.2 * dpr, "v₁", dpr, { x: 12, y: -12 });
+          }
+
+          if (state.showTestVec) {
+            const tu = dMatVec(M, state.u);
+            dDrawArrow(ctx, coord, tu.x, tu.y, "#facc15", 3.4 * dpr, "u", dpr, { x: 12, y: 12 });
+
+            const tip = coord.toScreen(tu.x, tu.y);
+            ctx.save();
+            ctx.beginPath();
+            ctx.arc(tip.x, tip.y, (state.dragging ? 8 : 6) * dpr, 0, Math.PI * 2);
+            ctx.fillStyle = "rgba(250, 204, 21, 0.22)";
+            ctx.strokeStyle = "#facc15";
+            ctx.lineWidth = 1.8 * dpr;
+            ctx.fill();
+            ctx.stroke();
+            ctx.restore();
+          }
+
+          ctx.save();
+          ctx.beginPath();
+          ctx.arc(coord.cx, coord.cy, 3.5 * dpr, 0, Math.PI * 2);
+          ctx.fillStyle = "#f8fafc";
+          ctx.fill();
+          ctx.restore();
+
+          if (isPhase2) {
+            const { l1k, l2k } = getActiveData();
+            ctx.save();
+            ctx.fillStyle = "rgba(250, 204, 21, 0.92)";
+            ctx.font = `700 ${Math.round(11.5 * dpr)}px system-ui, sans-serif`;
+            ctx.textAlign = "left";
+            ctx.fillText(`Skalowanie: x × ${dFmt(l1k)}, y × ${dFmt(l2k)}`, 12 * dpr, 18 * dpr);
+            ctx.restore();
+          }
+
+          if (options.isRightCanvas && !p.diagR) {
+            ctx.save();
+            ctx.fillStyle = "rgba(11, 16, 32, 0.62)";
+            ctx.fillRect(0, 0, w, h);
+            ctx.fillStyle = "#fda4af";
+            ctx.font = `700 ${Math.round(14 * dpr)}px system-ui, sans-serif`;
+            ctx.textAlign = "center";
+            ctx.textBaseline = "middle";
+            const msg1 = p.eigType === "complex"
+              ? "Brak rozkładu P·D·P⁻¹ nad ℝ"
+              : "Niediagonalizowalna (blok Jordana)";
+            const msg2 = p.eigType === "complex"
+              ? `Zespolone wartości własne: ${dFmt(p.re)} ± ${dFmt(p.im)}i`
+              : `Tylko 1 kierunek własny dla λ = ${dFmt(p.l1)}`;
+            ctx.fillText(msg1, w / 2, h / 2 - 12 * dpr);
+            ctx.fillStyle = "#cbd5e1";
+            ctx.font = `600 ${Math.round(12 * dpr)}px ui-monospace, monospace`;
+            ctx.fillText(msg2, w / 2, h / 2 + 12 * dpr);
+            ctx.restore();
+          }
+        }
+
+        function matHTML(rows) {
+          return `<div class="matrix mono">
+            <span>${rows[0][0]}</span><span>${rows[0][1]}</span>
+            <span>${rows[1][0]}</span><span>${rows[1][1]}</span>
+          </div>`;
+        }
+
+        function buildEquationUI() {
+          const { p, k, Ak, l1k, l2k, Dk, v1 } = getActiveData();
+          const aLabel = k === 1 ? "A" : "A²";
+          const dLabel = k === 1 ? "D" : "D²";
+
+          headerEqEl.innerHTML = p.diagR
+            ? `<span class="c-blue">${aLabel}</span> = <span class="c-coral">P</span> · <span class="c-gold">${dLabel}</span> · <span class="c-teal">P⁻¹</span>`
+            : `<span class="c-blue">${aLabel}</span> <span class="c-red">(brak rozkładu ℝ)</span>`;
+          leftTitleEl.textContent = `Bezpośrednio: ${aLabel}`;
+          rightTitleEl.innerHTML = p.diagR
+            ? `Przez diagonalizację: <span class="c-coral">P</span> · <span class="c-gold">${dLabel}</span> · <span class="c-teal">P⁻¹</span>`
+            : `Rozkład nad ℝ: <span class="c-red">nie istnieje</span>`;
+
+          if (p.diagR) {
+            eigenInfoEl.textContent = `λ₁ = ${dFmt(p.l1)}${k === 2 ? ` (λ₁²=${dFmt(l1k)})` : ""},  λ₂ = ${dFmt(p.l2)}${k === 2 ? ` (λ₂²=${dFmt(l2k)})` : ""}`;
+            outLabelEl.textContent = k === 1 ? "Au = PDP⁻¹u" : "A²u = PD²P⁻¹u";
+            uV1Btn.disabled = false;
+            uV1Btn.textContent = `u = v₁ (${dFmt(v1.x)},${dFmt(v1.y)})`;
+
+            eqRowEl.innerHTML = `
+              <div class="mat-block">
+                <span class="mat-name c-blue">${aLabel}</span>
+                <div class="mat-wrap">${matHTML([[dFmt(Ak[0][0]), dFmt(Ak[0][1])], [dFmt(Ak[1][0]), dFmt(Ak[1][1])]])}</div>
+              </div>
+              <span class="eq-op">=</span>
+              <div class="mat-block" id="matBlockP">
+                <span class="mat-name c-coral">P (baza)</span>
+                <div class="mat-wrap">${matHTML([[dFmt(p.P[0][0]), dFmt(p.P[0][1])], [dFmt(p.P[1][0]), dFmt(p.P[1][1])]])}</div>
+              </div>
+              <span class="eq-op">·</span>
+              <div class="mat-block" id="matBlockD">
+                <span class="mat-name c-gold">${dLabel} (skala)</span>
+                <div class="mat-wrap">${matHTML([[dFmt(Dk[0][0]), "0"], ["0", dFmt(Dk[1][1])]])}</div>
+              </div>
+              <span class="eq-op">·</span>
+              <div class="mat-block" id="matBlockPinv">
+                <span class="mat-name c-teal">P⁻¹ (prostuj)</span>
+                <div class="mat-wrap">
+                  ${p.PinvFactor ? `<span class="mat-factor">${p.PinvFactor}</span>` : ""}
+                  ${matHTML(p.PinvDisplay)}
+                </div>
+              </div>
+            `;
+          } else {
+            eigenInfoEl.textContent = p.eigType === "complex"
+              ? `λ = ${dFmt(p.re)} ± ${dFmt(p.im)}i`
+              : `λ₁ = λ₂ = ${dFmt(p.l1)} (1 wektor własny)`;
+            outLabelEl.textContent = k === 1 ? "Au" : "A²u";
+            if (p.singleVec) {
+              uV1Btn.disabled = false;
+              uV1Btn.textContent = `u = v₁ (${dFmt(p.singleVec.x)},${dFmt(p.singleVec.y)})`;
+            } else {
+              uV1Btn.disabled = true;
+              uV1Btn.textContent = "brak v₁ ∈ ℝ²";
+            }
+
+            eqRowEl.innerHTML = `
+              <div class="mat-block">
+                <span class="mat-name c-blue">${aLabel}</span>
+                <div class="mat-wrap">${matHTML([[dFmt(Ak[0][0]), dFmt(Ak[0][1])], [dFmt(Ak[1][0]), dFmt(Ak[1][1])]])}</div>
+              </div>
+              <div class="nondiag-banner">${p.desc}</div>
+            `;
+          }
+
+          const detTarget = dMatDet(Ak);
+          detTargetEl.textContent = `det = ${dFmt(detTarget)}`;
+          leftDetPill.textContent = `det = ${dFmt(detTarget)}`;
+          presetDescEl.textContent = p.desc;
+        }
+
+        function updateTraceUI(phase) {
+          const { p, Dk, Ak } = getActiveData();
+          const u = state.u;
+          const out = dMatVec(Ak, u);
+
+          valUEl.textContent = `(${dFmt(u.x)}, ${dFmt(u.y)})`;
+          valP3El.textContent = `(${dFmt(out.x)}, ${dFmt(out.y)})`;
+
+          if (p.diagR) {
+            const c = dMatVec(p.Pinv, u);
+            const dc = dMatVec(Dk, c);
+            valP1El.textContent = `(${dFmt(c.x)}, ${dFmt(c.y)})`;
+            valP2El.textContent = `(${dFmt(dc.x)}, ${dFmt(dc.y)})`;
+
+            const signC2 = c.y >= 0 ? "+" : "−";
+            comboNoteEl.innerHTML = `Rozkład w bazie własnej: <strong>u</strong> = <span class="mono">${dFmt(c.x)}</span>·<span class="c-teal">v₁</span> ${signC2} <span class="mono">${dFmt(Math.abs(c.y))}</span>·<span class="c-coral">v₂</span>. Spróbuj kliknąć <strong>u = v₁</strong> — zobaczysz, że wektor własny nigdy nie schodzi ze swojej prostej!`;
+
+            traceP1El.className = "trace-item" + (phase === 1 && state.t > 0.01 ? " active-p1" : "");
+            traceP2El.className = "trace-item" + (phase === 2 ? " active-p2" : "");
+            traceP3El.className = "trace-item" + (phase === 3 && state.t < 0.999 ? " active-p3" : "");
+
+            const bP = document.getElementById("matBlockP");
+            const bD = document.getElementById("matBlockD");
+            const bPinv = document.getElementById("matBlockPinv");
+            if (bP && bD && bPinv) {
+              bPinv.className = "mat-block" + (phase === 1 && state.t > 0.01 ? " active-p1" : "");
+              bD.className = "mat-block" + (phase === 2 ? " active-p2" : "");
+              bP.className = "mat-block" + (phase === 3 && state.t < 0.999 ? " active-p3" : "");
+            }
+          } else {
+            valP1El.textContent = "— (brak bazy P w ℝ²)";
+            valP2El.textContent = "— (brak D w ℝ²)";
+            comboNoteEl.textContent = p.eigType === "complex"
+              ? "Obrót/spirala z zespolonymi wartościami własnymi nie posiada rzeczywistej bazy własnej w ℝ²."
+              : "Macierz ścinania nie posiada dwóch niezależnych wektorów własnych — wypróbuj u = v₁, by zobaczyć jedyny kierunek niezmienniczy!";
+            traceP1El.className = "trace-item";
+            traceP2El.className = "trace-item";
+            traceP3El.className = "trace-item";
+          }
+        }
+
+        function render() {
+          if (!resizeCanvas(leftCanvas, leftStage) || !resizeCanvas(rightCanvas, rightStage)) return;
+          const { M_left, M_right, phase } = getMatricesAt(state.t);
+          const { p, l1k, l2k } = getActiveData();
+
+          drawScene(leftCtx, leftCanvas, M_left, {
+            showFixedEigenLines: true,
+            highlightAxes: false,
+            isRightCanvas: false
+          });
+          drawScene(rightCtx, rightCanvas, M_right, {
+            showFixedEigenLines: false,
+            highlightAxes: phase === 2,
+            isRightCanvas: true
+          });
+
+          tSlider.value = String(state.t);
+          tReadout.textContent = `t = ${state.t.toFixed(2)}`;
+          detLeftEl.textContent = dFmt(dMatDet(M_left));
+          detRightEl.textContent = p.diagR ? dFmt(dMatDet(M_right)) : "—";
+
+          if (state.t <= 0.005) {
+            leftBadge.textContent = "t = 0.00 — stan początkowy (macierz I)";
+          } else if (state.t >= 0.995) {
+            leftBadge.textContent = `t = 1.00 — wynik końcowy (${state.power === 1 ? "A" : "A²"})`;
+          } else {
+            leftBadge.textContent = `t = ${state.t.toFixed(2)} — bezpośrednia interpolacja I → ${state.power === 1 ? "A" : "A²"}`;
+          }
+
+          pillP1.className = "phase-pill" + (p.diagR && phase === 1 ? " active-p1" : "");
+          pillP2.className = "phase-pill" + (p.diagR && phase === 2 ? " active-p2" : "");
+          pillP3.className = "phase-pill" + (p.diagR && phase === 3 ? " active-p3" : "");
+
+          if (!p.diagR) {
+            rightBadge.textContent = "Brak rozkładu P · D · P⁻¹ nad ℝ dla tej macierzy";
+          } else if (phase === 1) {
+            rightBadge.textContent = "Krok 1: P⁻¹ — wyprostuj osie własne na osie x, y";
+          } else if (phase === 2) {
+            rightBadge.textContent = `Krok 2: D — banalne skalowanie wzdłuż x (×${dFmt(l1k)}) i y (×${dFmt(l2k)})`;
+          } else {
+            rightBadge.textContent = "Krok 3: P — wróć na pierwotne osie własne";
+          }
+
+          const isEnd = state.t >= 0.992 && p.diagR;
+          matchBadge.classList.toggle("show", isEnd);
+          leftDragHint.style.opacity = state.t < 0.15 ? "1" : "0.35";
+
+          playBtn.textContent = state.playing ? "❚❚ Pauza" : (state.t >= 0.999 ? "↻ Powtórz" : "▶ Odtwórz");
+          updateTraceUI(phase);
+        }
+
+        function stepTick(dt) {
+          if (!state.playing) return;
+          if (state.pauseTimer > 0) {
+            state.pauseTimer -= dt;
+          } else {
+            const { p } = getActiveData();
+            const prevT = state.t;
+            state.t += dt * (state.speed / 6.5);
+
+            if (p.diagR) {
+              if (prevT < 1 / 3 && state.t >= 1 / 3 && state.lastPausedAt !== 1) {
+                state.t = 1 / 3;
+                state.pauseTimer = 0.55;
+                state.lastPausedAt = 1;
+              } else if (prevT < 2 / 3 && state.t >= 2 / 3 && state.lastPausedAt !== 2) {
+                state.t = 2 / 3;
+                state.pauseTimer = 0.55;
+                state.lastPausedAt = 2;
+              }
+            }
+
+            if (state.t >= 1) {
+              state.t = 1;
+              state.playing = false;
+            }
+          }
+          render();
+        }
+
+        function getPointerWorld(canvas, clientX, clientY) {
+          const rect = canvas.getBoundingClientRect();
+          const dpr = canvas.width / rect.width;
+          const sx = (clientX - rect.left) * dpr;
+          const sy = (clientY - rect.top) * dpr;
+          return dMakeCoord(canvas).toWorld(sx, sy);
+        }
+
+        function attachDrag(canvas) {
+          canvas.addEventListener("pointerdown", (e) => {
+            if (!state.showTestVec) return;
+            state.dragging = true;
+            state.dragCanvas = canvas;
+            try { canvas.setPointerCapture(e.pointerId); } catch (_) {}
+            updateUFromPointer(canvas, e);
+          });
+
+          canvas.addEventListener("pointermove", (e) => {
+            if (!state.dragging || state.dragCanvas !== canvas) return;
+            updateUFromPointer(canvas, e);
+          });
+
+          canvas.addEventListener("pointerup", () => {
+            if (state.dragCanvas === canvas) {
+              state.dragging = false;
+              state.dragCanvas = null;
+            }
+          });
+
+          canvas.addEventListener("pointercancel", () => {
+            state.dragging = false;
+            state.dragCanvas = null;
+          });
+        }
+
+        function updateUFromPointer(canvas, e) {
+          const w = getPointerWorld(canvas, e.clientX, e.clientY);
+          const limit = getWorldRange() - 0.5;
+          let nx = Math.max(-limit, Math.min(limit, w.x));
+          let ny = Math.max(-limit, Math.min(limit, w.y));
+          nx = Math.round(nx * 4) / 4;
+          ny = Math.round(ny * 4) / 4;
+          state.u = { x: nx, y: ny };
+          render();
+        }
+
+        attachDrag(leftCanvas);
+        attachDrag(rightCanvas);
+
+        function buildPresets() {
+          presetButtonsEl.innerHTML = "";
+          PRESETS.forEach((p, idx) => {
+            const btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = "preset-btn" + (idx === state.presetIdx ? " active" : "");
+            btn.textContent = p.name;
+            btn.addEventListener("click", () => {
+              state.presetIdx = idx;
+              state.t = 0;
+              state.lastPausedAt = -1;
+              state.pauseTimer = 0;
+              state.playing = true;
+              buildPresets();
+              buildEquationUI();
+              render();
+            });
+            presetButtonsEl.appendChild(btn);
+          });
+
+          const galBtn = document.createElement("button");
+          galBtn.type = "button";
+          galBtn.className = "preset-btn gal-link" + (state.presetIdx === -1 ? " active" : "");
+          galBtn.textContent = (state.presetIdx === -1 && state.external)
+            ? `✦ ${state.external.name}`
+            : "✦ Z Galerii 2×2";
+          galBtn.addEventListener("click", () => {
+            loadExternalMatrix(gal.M, `Z Galerii 2×2 (${galOpLabel()})`, "gallery");
+          });
+          presetButtonsEl.appendChild(galBtn);
+
+          const sendToGalBtn = document.createElement("button");
+          sendToGalBtn.type = "button";
+          sendToGalBtn.className = "preset-btn gal-link";
+          sendToGalBtn.style.marginLeft = "auto";
+          sendToGalBtn.textContent = "Otwórz w Galerii 2×2 →";
+          sendToGalBtn.addEventListener("click", () => {
+            const { Ak } = getActiveData();
+            gal.preset = "custom";
+            gal.custom = [Ak[0][0], Ak[0][1], Ak[1][0], Ak[1][1]];
+            document.getElementById("galPresetRow").querySelectorAll(".preset-btn").forEach((b) => {
+              b.classList.toggle("active", b.dataset.preset === "custom");
+            });
+            galRenderParamPanel();
+            galResetToSingleM(true);
+            switchModule("gallery");
+          });
+          presetButtonsEl.appendChild(sendToGalBtn);
+        }
+
+        function loadExternalMatrix(M, label, sourceKind = "gallery") {
+          state.external = buildExternalPreset(M, label, sourceKind);
+          state.externalSource = sourceKind;
+          state.presetIdx = -1;
+          state.t = 0;
+          state.lastPausedAt = -1;
+          state.pauseTimer = 0;
+          state.playing = true;
+          buildPresets();
+          buildEquationUI();
+          render();
+        }
+
+        function onShow() {
+          if (state.presetIdx === -1 && state.externalSource === "gallery") {
+            state.external = buildExternalPreset(gal.M, `Z Galerii 2×2 (${galOpLabel()})`, "gallery");
+            buildPresets();
+            buildEquationUI();
+          }
+          resizeCanvas(leftCanvas, leftStage);
+          resizeCanvas(rightCanvas, rightStage);
+          render();
+        }
+
+        pow1Btn.addEventListener("click", () => {
+          state.power = 1;
+          pow1Btn.classList.add("active");
+          pow2Btn.classList.remove("active");
+          buildEquationUI();
+          render();
+        });
+
+        pow2Btn.addEventListener("click", () => {
+          state.power = 2;
+          pow2Btn.classList.add("active");
+          pow1Btn.classList.remove("active");
+          buildEquationUI();
+          render();
+        });
+
+        playBtn.addEventListener("click", () => {
+          if (state.t >= 0.999) {
+            state.t = 0;
+            state.lastPausedAt = -1;
+            state.pauseTimer = 0;
+            state.playing = true;
+          } else {
+            state.playing = !state.playing;
+          }
+          render();
+        });
+
+        resetBtn.addEventListener("click", () => {
+          state.playing = false;
+          state.t = 0;
+          state.lastPausedAt = -1;
+          state.pauseTimer = 0;
+          render();
+        });
+
+        step1Btn.addEventListener("click", () => {
+          state.playing = false;
+          state.t = 1 / 3;
+          render();
+        });
+
+        step2Btn.addEventListener("click", () => {
+          state.playing = false;
+          state.t = 2 / 3;
+          render();
+        });
+
+        endBtn.addEventListener("click", () => {
+          state.playing = false;
+          state.t = 1;
+          render();
+        });
+
+        tSlider.addEventListener("input", (e) => {
+          state.playing = false;
+          state.t = parseFloat(e.target.value);
+          state.pauseTimer = 0;
+          render();
+        });
+
+        diagRoot.querySelectorAll(".speed-btn").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            diagRoot.querySelectorAll(".speed-btn").forEach((b) => b.classList.remove("active"));
+            btn.classList.add("active");
+            state.speed = parseFloat(btn.dataset.speed);
+          });
+        });
+
+        chkEigenGrid.addEventListener("change", (e) => { state.showEigenGrid = e.target.checked; render(); });
+        chkStdGrid.addEventListener("change", (e) => { state.showStdGrid = e.target.checked; render(); });
+        chkUnitSquare.addEventListener("change", (e) => { state.showUnitSquare = e.target.checked; render(); });
+        chkTestVec.addEventListener("change", (e) => { state.showTestVec = e.target.checked; render(); });
+
+        diagRoot.querySelectorAll(".u-btn[data-u]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const [x, y] = btn.dataset.u.split(",").map(Number);
+            state.u = { x, y };
+            render();
+          });
+        });
+
+        uV1Btn.addEventListener("click", () => {
+          const { p, v1 } = getActiveData();
+          if (p.diagR) {
+            state.u = { x: v1.x, y: v1.y };
+            render();
+          } else if (p.singleVec) {
+            state.u = { x: p.singleVec.x, y: p.singleVec.y };
+            render();
+          }
+        });
+
+        buildPresets();
+        buildEquationUI();
+
+        return { loadExternalMatrix, onShow, render, stepTick };
+      })();
+
+      /* =======================================================================
+         MODULE 3: TRANSFORMACJA LORENTZA
+         ======================================================================= */
+      const lor = {
+        mode: "lorentz", beta: 0.6, viewT: 0, viewAnim: false, viewFrom: 0, viewTo: 0, viewProg: 0,
+        tNow: 0.6, timePlaying: true, eventS: { x: 2.0, ct: 2.5 },
+        showHyper: true, showUnit: true, showLightAxes: false
+      };
+      const lorPhysStage = document.getElementById("lorPhysStage"), lorPhysCanvas = document.getElementById("lorPhysCanvas"), lorPhysCtx = lorPhysCanvas.getContext("2d");
+      const lorMinkStage = document.getElementById("lorMinkStage"), lorMinkCanvas = document.getElementById("lorMinkCanvas"), lorMinkCtx = lorMinkCanvas.getContext("2d");
+
+      const lorBetaSlider = createCSlider({
+        label: "Prędkość rakiety β = v/c", min: -0.9, max: 0.9, step: 0.01, value: lor.beta,
+        snapKind: "lorentz", formatVal: (v) => `${fmt(v, 2)}c`,
+        onChange: (v) => { lor.beta = v; lorUpdateUI(); }
+      });
+      document.getElementById("lorBetaMount").appendChild(lorBetaSlider.el);
+
+      const lorViewSlider = createCSlider({
+        label: "Kamera: S (0) → S' (1)", min: 0, max: 1, step: 0.01, value: 0,
+        customSnaps: [{ val: 0, major: true, tol: 0.04 }, { val: 0.5, major: false, tol: 0.03 }, { val: 1, major: true, tol: 0.04 }],
+        formatVal: (v) => v <= 0.02 ? "S" : (v >= 0.98 ? "S'" : fmt(v, 2)),
+        onChange: (v) => { lor.viewAnim = false; lor.viewT = v; lorUpdateUI(); }
+      });
+      document.getElementById("lorViewMount").appendChild(lorViewSlider.el);
+
+      const lorTimeSlider = createCSlider({
+        label: "", min: -3.2, max: 3.2, step: 0.02, value: lor.tNow,
+        customSnaps: [{ val: 0, major: true, tol: 0.1 }], formatVal: (v) => `${fmt(v, 2)} s`,
+        onChange: (v) => { lor.timePlaying = false; document.getElementById("lorTimePlayBtn").textContent = "▶ Odtwórz"; lor.tNow = v; lorRender(); }
+      });
+      document.getElementById("lorTimeMount").appendChild(lorTimeSlider.el);
+
+      const lorGamma = (b) => lor.mode === "galileo" ? 1 : 1 / Math.sqrt(Math.max(1e-6, 1 - b * b));
+      const lorCamBeta = () => lor.mode === "galileo" ? lor.beta * lor.viewT : Math.tanh(Math.atanh(Math.max(-0.98, Math.min(0.98, lor.beta))) * lor.viewT);
+      const lorBoost = (pt, b) => lor.mode === "galileo" ? { x: pt.x - b * pt.ct, ct: pt.ct } : { x: lorGamma(b) * (pt.x - b * pt.ct), ct: lorGamma(b) * (pt.ct - b * pt.x) };
+      const lorMatrix = () => lor.mode === "galileo" ? [[1, -lor.beta], [0, 1]] : [[lorGamma(lor.beta), -lorGamma(lor.beta) * lor.beta], [-lorGamma(lor.beta) * lor.beta, lorGamma(lor.beta)]];
+
+      function lorUpdateUI() {
+        const b = lor.beta, isL = lor.mode === "lorentz";
+        document.getElementById("lorModeLor").classList.toggle("active", isL);
+        document.getElementById("lorModeGal").classList.toggle("active", !isL);
+        document.getElementById("lorHudPersp").textContent = lor.viewT <= 0.02 ? "Widok: Stacja S" : (lor.viewT >= 0.98 ? "Widok: Rakieta S'" : "Widok pośredni");
+        document.getElementById("lorEtaLbl").textContent = isL ? `η = ${fmt(Math.atanh(Math.max(-0.98, Math.min(0.98, b))), 3)}` : "Galileusz";
+        const L = lorMatrix();
+        document.getElementById("lorMatL").innerHTML = `<span>${fmt(L[0][0], 2)}</span><span>${fmt(L[0][1], 2)}</span><span>${fmt(L[1][0], 2)}</span><span>${fmt(L[1][1], 2)}</span>`;
+        if (isL) {
+          const k = Math.sqrt((1 + b) / (1 - b));
+          document.getElementById("lorEigenInfo").innerHTML = `γ = <strong>${fmt(lorGamma(b), 2)}</strong><br/>k = <strong class="c-gold">${fmt(k, 2)}</strong> · 1/k = <strong class="c-e1">${fmt(1 / k, 2)}</strong><br/>det L = <strong>1</strong>`;
+        } else document.getElementById("lorEigenInfo").innerHTML = `Macierz ścinania<br/>t' = t`;
+        const Esp = lorBoost(lor.eventS, b);
+        document.getElementById("lorCoordBody").innerHTML = `
+          <tr><td class="c-sky">Stacja S</td><td>${fmt(lor.eventS.x, 2)}</td><td>${fmt(lor.eventS.ct, 2)}</td><td class="c-e1">${fmt(lor.eventS.ct ** 2 - lor.eventS.x ** 2, 2)}</td></tr>
+          <tr><td class="c-gold">Rakieta S'</td><td>${fmt(Esp.x, 2)}</td><td>${fmt(Esp.ct, 2)}</td><td class="c-e1">${fmt(Esp.ct ** 2 - Esp.x ** 2, 2)}</td></tr>`;
+        document.getElementById("lorBudgetSvg").innerHTML = budgetSvgHTML(b);
+        lorRender();
+      }
+
+      function lorRender() {
+        if (fitCanvas(lorPhysCanvas, lorPhysStage)) {
+          const dpr = Math.min(window.devicePixelRatio || 1, 2), w = lorPhysCanvas.width, h = lorPhysCanvas.height, ctx = lorPhysCtx;
+          ctx.clearRect(0, 0, w, h); ctx.fillStyle = "#06090f"; ctx.fillRect(0, 0, w, h);
+          const cx = w / 2, cy = h / 2 + 4 * dpr, px = (w * 0.44) / 4.2;
+          const bc = lorCamBeta(), gCam = lorGamma(bc);
+          const relB = lor.mode === "galileo" ? (lor.beta - bc) : (lor.beta - bc) / (1 - lor.beta * bc), gRel = lorGamma(relB);
+          ctx.strokeStyle = "rgba(56,189,248,0.22)"; ctx.lineWidth = 1.5 * dpr;
+          ctx.beginPath(); ctx.moveTo(0, cy + 16 * dpr); ctx.lineTo(w, cy + 16 * dpr); ctx.stroke();
+          const sx = cx + (-bc * lor.tNow) * px, sw = (0.65 / gCam) * px;
+          ctx.fillStyle = "rgba(56,189,248,0.2)"; ctx.strokeStyle = "#38bdf8"; ctx.lineWidth = 2 * dpr;
+          ctx.fillRect(sx - sw, cy - 22 * dpr, sw * 2, 28 * dpr); ctx.strokeRect(sx - sw, cy - 22 * dpr, sw * 2, 28 * dpr);
+          ctx.fillStyle = "#38bdf8"; ctx.font = `700 ${Math.round(10 * dpr)}px system-ui,sans-serif`; ctx.textAlign = "center";
+          ctx.fillText("STACJA S", sx, cy - 28 * dpr);
+          const rx = cx + (relB * lor.tNow) * px, rw = (0.8 / gRel) * px;
+          ctx.fillStyle = "rgba(250,204,21,0.2)"; ctx.strokeStyle = "#facc15";
+          ctx.fillRect(rx - rw, cy - 10 * dpr, rw * 2, 20 * dpr); ctx.strokeRect(rx - rw, cy - 10 * dpr, rw * 2, 20 * dpr);
+          ctx.fillStyle = "#facc15"; ctx.fillText("RAKIETA S'", rx, cy + 4 * dpr);
+          if (lor.tNow >= 0) {
+            [lor.mode === "galileo" ? 1 - bc : 1, lor.mode === "galileo" ? -1 - bc : -1].forEach((spd) => {
+              ctx.save(); ctx.fillStyle = "#fde047"; ctx.shadowColor = "#fde047"; ctx.shadowBlur = 10 * dpr;
+              ctx.beginPath(); ctx.arc(cx + spd * lor.tNow * px, cy, 4.2 * dpr, 0, Math.PI * 2); ctx.fill(); ctx.restore();
+            });
+          }
+          document.getElementById("lorClkS").textContent = fmt(lor.tNow / gCam, 2);
+          document.getElementById("lorClkSp").textContent = fmt(lor.tNow / gRel, 2);
+        }
+
+        if (fitCanvas(lorMinkCanvas, lorMinkStage)) {
+          const dpr = Math.min(window.devicePixelRatio || 1, 2), coord = makeCoord(lorMinkCanvas, 4.2), ctx = lorMinkCtx;
+          ctx.clearRect(0, 0, coord.w, coord.h); ctx.fillStyle = "#06090f"; ctx.fillRect(0, 0, coord.w, coord.h);
+          drawAxesAndGrid(ctx, coord, dpr, "x", "ct", 44 * dpr);
+
+          const bc = lorCamBeta(), G = 7;
+          const toC = (pt) => lorBoost(pt, bc), frSp = (pt) => lorBoost(pt, -lor.beta);
+
+          if (lor.showHyper && lor.mode === "lorentz") {
+            [1, 4, 9].forEach((c) => [1, -1].forEach((sg) => {
+              ctx.save(); ctx.strokeStyle = "rgba(167,139,250,0.25)"; ctx.lineWidth = 1.2 * dpr;
+              ctx.beginPath();
+              for (let x = -6; x <= 6; x += 0.14) { const p = coord.toScreen(x, sg * Math.sqrt(c + x * x)); if (x === -6) ctx.moveTo(p.x, p.y); else ctx.lineTo(p.x, p.y); }
+              ctx.stroke(); ctx.restore();
+            }));
+          }
+
+          for (let i = -G; i <= G; i++) {
+            const c = i === 0 ? "rgba(250,204,21,0.9)" : "rgba(250,204,21,0.16)";
+            const a1 = toC(frSp({ x: i, ct: -G })), a2 = toC(frSp({ x: i, ct: G }));
+            drawSeg(ctx, coord, a1.x, a1.ct, a2.x, a2.ct, c, (i === 0 ? 2 : 1) * dpr);
+            const b1 = toC(frSp({ x: -G, ct: i })), b2 = toC(frSp({ x: G, ct: i }));
+            drawSeg(ctx, coord, b1.x, b1.ct, b2.x, b2.ct, c, (i === 0 ? 2 : 1) * dpr);
+          }
+
+          if (lor.showUnit) {
+            const cs = [{ x: 0, ct: 0 }, { x: 1, ct: 0 }, { x: 1, ct: 1 }, { x: 0, ct: 1 }].map((pt) => { const p = toC(frSp(pt)); return coord.toScreen(p.x, p.ct); });
+            ctx.save(); ctx.beginPath(); cs.forEach((p, idx) => idx === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y)); ctx.closePath();
+            ctx.fillStyle = "rgba(250,204,21,0.14)"; ctx.strokeStyle = "rgba(250,204,21,0.85)"; ctx.lineWidth = 1.6 * dpr; ctx.fill(); ctx.stroke(); ctx.restore();
+          }
+
+          const l1 = lor.mode === "galileo" ? toC({ x: -G, ct: -G }) : { x: -G, ct: -G };
+          const l2 = lor.mode === "galileo" ? toC({ x: G, ct: G }) : { x: G, ct: G };
+          const l3 = lor.mode === "galileo" ? toC({ x: -G, ct: G }) : { x: -G, ct: G };
+          const l4 = lor.mode === "galileo" ? toC({ x: G, ct: -G }) : { x: G, ct: -G };
+          drawSeg(ctx, coord, l1.x, l1.ct, l2.x, l2.ct, lor.showLightAxes ? "#4ade80" : "rgba(253,224,71,0.7)", (lor.showLightAxes ? 2.5 : 1.7) * dpr, [6 * dpr, 4 * dpr]);
+          drawSeg(ctx, coord, l3.x, l3.ct, l4.x, l4.ct, lor.showLightAxes ? "#f87171" : "rgba(253,224,71,0.7)", (lor.showLightAxes ? 2.5 : 1.7) * dpr, [6 * dpr, 4 * dpr]);
+
+          const ep = toC(lor.eventS), sp = coord.toScreen(ep.x, ep.ct);
+          ctx.save(); ctx.fillStyle = "#fb7185"; ctx.strokeStyle = "#06090f"; ctx.lineWidth = 2 * dpr;
+          ctx.beginPath(); ctx.arc(sp.x, sp.y, 7 * dpr, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          ctx.font = `800 ${Math.round(12.5 * dpr)}px system-ui,sans-serif`; ctx.fillStyle = "#fb7185";
+          ctx.fillText("E", sp.x + 9 * dpr, sp.y - 8 * dpr); ctx.restore();
+        }
+      }
+
+      document.getElementById("lorModeLor").addEventListener("click", () => { lor.mode = "lorentz"; lorUpdateUI(); });
+      document.getElementById("lorModeGal").addEventListener("click", () => { lor.mode = "galileo"; lorUpdateUI(); });
+      document.getElementById("lorBetaChips").querySelectorAll(".chip").forEach((b) => b.addEventListener("click", () => {
+        document.getElementById("lorBetaChips").querySelectorAll(".chip").forEach((x) => x.classList.remove("active"));
+        b.classList.add("active"); lor.beta = Number(b.dataset.b); lorBetaSlider.setValue(lor.beta); lorUpdateUI();
+      }));
+      document.getElementById("lorViewSBtn").addEventListener("click", () => { lor.viewFrom = lor.viewT; lor.viewTo = 0; lor.viewProg = 0; lor.viewAnim = true; });
+      document.getElementById("lorViewSpBtn").addEventListener("click", () => { lor.viewFrom = lor.viewT; lor.viewTo = 1; lor.viewProg = 0; lor.viewAnim = true; });
+      document.getElementById("lorTimePlayBtn").addEventListener("click", () => { lor.timePlaying = !lor.timePlaying; document.getElementById("lorTimePlayBtn").textContent = lor.timePlaying ? "❚❚ Pauza" : "▶ Odtwórz"; });
+      document.getElementById("lorTimeResetBtn").addEventListener("click", () => { lor.tNow = 0; lorTimeSlider.setValue(0); lorRender(); });
+      document.getElementById("lorChkHyper").addEventListener("change", (e) => { lor.showHyper = e.target.checked; lorRender(); });
+      document.getElementById("lorChkUnit").addEventListener("change", (e) => { lor.showUnit = e.target.checked; lorRender(); });
+      document.getElementById("lorChkLightAxes").addEventListener("change", (e) => { lor.showLightAxes = e.target.checked; lorRender(); });
+      attachDragWorld(lorMinkCanvas, () => 4.2, (x, ct) => {
+        const sPt = lorBoost({ x, ct }, -lorCamBeta());
+        lor.eventS = { x: Math.max(-4, Math.min(4, sPt.x)), ct: Math.max(-4, Math.min(4, sPt.ct)) };
+        lorUpdateUI();
+      });
+
+      /* =======================================================================
+         NAVIGATION, RESIZE & rAF LOOP
+         ======================================================================= */
+      let activeModule = "gallery";
+      function switchModule(mod) {
+        activeModule = mod;
+        document.getElementById("mainNav").querySelectorAll(".nav-tab").forEach((b) => b.classList.toggle("active", b.dataset.mod === mod));
+        document.querySelectorAll(".module").forEach((m) => m.classList.remove("active"));
+        document.getElementById(`mod-${mod}`).classList.add("active");
+        requestAnimationFrame(() => {
+          if (mod === "gallery") galRender();
+          else if (mod === "diag") diagModule.onShow();
+          else lorUpdateUI();
+        });
+      }
+      document.getElementById("mainNav").querySelectorAll(".nav-tab").forEach((b) => b.addEventListener("click", () => switchModule(b.dataset.mod)));
+
+      document.getElementById("galSendDiagBtn").addEventListener("click", () => {
+        diagModule.loadExternalMatrix(gal.M, `Z Galerii 2×2 (${galOpLabel()})`, "gallery");
+        switchModule("diag");
+      });
+      document.getElementById("lorSendGalBtn").addEventListener("click", () => {
+        gal.preset = "squeeze"; gal.squeezeMode = "lorentz"; gal.lorBeta = lor.beta;
+        document.getElementById("galPresetRow").querySelectorAll(".preset-btn").forEach((x) => x.classList.toggle("active", x.dataset.preset === "squeeze"));
+        galRenderParamPanel(); galResetToSingleM(false); switchModule("gallery");
+      });
+      document.getElementById("lorSendDiagBtn").addEventListener("click", () => {
+        diagModule.loadExternalMatrix(lorMatrix(), `Z Transformacji Lorentza (${fmt(lor.beta, 2)}c)`, "lorentz");
+        switchModule("diag");
+      });
+
+      const ro = new ResizeObserver(() => {
+        if (activeModule === "gallery") galRender();
+        else if (activeModule === "diag") diagModule.render();
+        else lorRender();
+      });
+      [galStage, lorPhysStage, lorMinkStage].forEach((el) => ro.observe(el));
+
+      let lastNow = performance.now();
+      function loop(now) {
+        const dt = Math.min((now - lastNow) / 1000, 0.05);
+        lastNow = now;
+
+        if (gal.animActive) {
+          gal.animT += (dt * gal.speed) / gal.animDur;
+          if (gal.animT >= 1) {
+            if (gal.loop) { gal.animT = 0; gal.displayC = matClone(gal.animFrom); }
+            else { gal.animT = 1; gal.animActive = false; gal.displayC = matClone(gal.animTo); }
+          } else {
+            gal.displayC = matLerp(gal.animFrom, gal.animTo, easeInOutCubic(gal.animT));
+          }
+          galScrubSlider.setValue(gal.animT);
+          galUpdateHudBottom();
+          if (activeModule === "gallery") galRender();
+        }
+
+        if (activeModule === "diag") {
+          diagModule.stepTick(dt);
+        }
+
+        if (activeModule === "lorentz") {
+          let dirty = false;
+          if (lor.viewAnim) {
+            lor.viewProg += dt / 0.65;
+            if (lor.viewProg >= 1) { lor.viewProg = 1; lor.viewAnim = false; lor.viewT = lor.viewTo; }
+            else lor.viewT = lor.viewFrom + (lor.viewTo - lor.viewFrom) * easeInOutCubic(lor.viewProg);
+            lorViewSlider.setValue(lor.viewT); dirty = true;
+          }
+          if (lor.timePlaying) {
+            lor.tNow += dt * 0.7;
+            if (lor.tNow > 3.2) lor.tNow = -3.2;
+            lorTimeSlider.setValue(lor.tNow); dirty = true;
+          }
+          if (dirty) lorUpdateUI();
+        }
+        requestAnimationFrame(loop);
+      }
+
+      galRenderParamPanel();
+      galResetToSingleM(false);
+      diagModule.render();
+      lorUpdateUI();
+      requestAnimationFrame(loop);
+    })();
+  </script>
+</body>
+</html>
