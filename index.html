@@ -6,8 +6,8 @@
   <title>Laboratorium Algebry Liniowej ℝ²</title>
   <style>
     /* Przyrząd: wykres na całe okno, sterowanie w panelach. Kolor zawsze coś znaczy:
-       błękit = pierwszy wektor bazy (e₁, v₁), róż = drugi (e₂, v₂), żółty = to, co przeciągasz (u, E),
-       mięta = P i P⁻¹ oraz proste własne, liliowy = D, jądro i układ rakiety. */
+       błękit = pierwszy wektor bazy (e₁, v₁) i jego prosta własna, róż = drugi (e₂, v₂) i jego prosta,
+       żółty = to, co przeciągasz (u, E), mięta = P i P⁻¹, liliowy = D i układ rakiety. Siatka jest szara. */
     :root {
       --plane: #23272c;
       --panel: #2d3238;
@@ -121,6 +121,10 @@
     .btn.quiet { background: none; text-decoration: underline; text-decoration-color: var(--line-strong); text-underline-offset: 4px; padding-inline: 6px; }
     .chip.active { background: var(--control-on); border-color: var(--text); }
     .chip.math { font-size: 1rem; }
+    /* Przełącznik: zawsze działa dokładnie jedna opcja */
+    .seg { display: inline-flex; gap: 2px; padding: 2px; border: 1px solid var(--line-strong); border-radius: 6px; }
+    .seg .chip:not(.active, :hover) { background: none; }
+    .seg.even .chip { flex: 1; }
 
     /* Wybór macierzy: ikona pokazuje, co dzieje się z kwadratem */
     .rail { display: flex; gap: 4px; padding: 6px 10px; overflow-x: auto; }
@@ -174,7 +178,9 @@
 
     /* Suwak */
     .cslider-wrap { display: flex; flex-direction: column; }
-    .cslider-head { font-size: 0.875rem; color: var(--dim); }
+    .cslider-head { font-size: 0.875rem; color: var(--dim); display: flex; justify-content: space-between; gap: 8px; }
+    .snap-tip { visibility: hidden; white-space: nowrap; }
+    .cslider-wrap:is(:hover, :focus-within) .snap-tip { visibility: visible; }
     .cslider-row { display: flex; align-items: center; gap: 14px; }
     .cslider { flex: 1; height: 36px; display: flex; align-items: center; cursor: pointer; touch-action: pan-y; user-select: none; }
     .cslider-track { position: relative; width: 100%; height: 4px; border-radius: 2px; background: var(--line-strong); }
@@ -201,8 +207,8 @@
     .stage-box { --in-l: 0; --in-r: 0; position: relative; width: 100%; background: var(--plane); overflow: hidden; aspect-ratio: 4 / 3; max-height: 62vh; }
     .stage-box canvas { position: absolute; inset: 0; display: block; width: 100%; height: 100%; cursor: grab; touch-action: pan-y; }
     .stage-box canvas:active { cursor: grabbing; }
-    .drag-hint { position: absolute; right: calc(var(--in-r) * 1px + 14px); top: 10px; color: var(--yellow); font-size: 0.875rem; pointer-events: none; }
-    .readout { background: var(--panel); display: grid; grid-template-columns: repeat(4, auto); justify-content: space-between; gap: 2px 20px; padding: 10px 16px; }
+    .drag-hint { position: absolute; right: calc(var(--in-r) * 1px + 14px); top: 12px; background: var(--panel); border-radius: 4px; padding: 5px 12px; color: var(--yellow); font-size: 0.875rem; pointer-events: none; }
+    .readout { background: var(--panel); display: flex; flex-wrap: wrap; gap: 2px 24px; padding: 10px 16px; }
     .plot-tag { position: absolute; left: 12px; background: var(--panel); border-radius: 4px; padding: 5px 12px; pointer-events: none; max-width: calc(100% - 24px); font-size: 0.875rem; }
     .plot-tag.top { top: 12px; }
     .plot-tag.bottom { bottom: 12px; }
@@ -253,7 +259,10 @@
     /* Diagonalizacja */
     .diag-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 40px; }
     .diag-pick > .row > .row { display: contents; }
-    #pow2Btn { margin-right: 14px; }
+    .diag-pick .seg { margin-right: 14px; }
+    .desc-row { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 4px 20px; }
+    .desc-row .note { flex: 1 1 300px; }
+    #presetDesc .math { line-height: 1; }
     .diag-pick { flex: 1 1 380px; min-width: 0; display: flex; flex-direction: column; gap: 8px; }
     .equation { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; font-size: 1.625rem; }
     .mat-block { display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 0 6px 6px; border-bottom: 3px solid transparent; }
@@ -264,6 +273,7 @@
     .mat-wrap { display: flex; align-items: center; gap: 8px; }
     .eq-op { align-self: center; padding-top: 18px; }
 
+    .duo > .duo-pick, #rightDragHint { display: none; }
     .duo { display: grid; grid-template-columns: 1fr 1fr; gap: 2px; background: var(--line-strong); }
 
     .t-slider { -webkit-appearance: none; appearance: none; display: block; width: 100%; height: 32px; background: none; cursor: pointer; touch-action: pan-y; }
@@ -286,7 +296,6 @@
 
     /* Lorentz */
     .phys-strip { aspect-ratio: auto; height: 96px; border-radius: 4px; }
-    .halves { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
     .lor-mat { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 22px; font-size: 1.5rem; }
     .lor-mat > div:last-child { font-size: 1rem; line-height: 1.5; }
     .coord-table { width: 100%; border-collapse: collapse; }
@@ -310,11 +319,19 @@
       #lorMinkStage { --in-r: 372; }
       .rail { grid-area: 1 / 1; align-self: start; flex-direction: column; margin: 16px 0 16px 16px; padding: 6px; border-radius: 6px; max-height: calc(100% - 32px); overflow: hidden auto; z-index: 1; }
       .preset-btn { flex: 0 1 auto; width: 78px; min-height: 52px; }
-      .readout { grid-area: 1 / 2; place-self: start; margin: 16px 0 0 14px; padding: 8px 14px; border-radius: 6px; grid-template-columns: auto; pointer-events: none; z-index: 1; background: rgba(45, 50, 56, 0.78); }
+      .readout { grid-area: 1 / 2; place-self: start; margin: 16px 0 0 14px; padding: 8px 14px; border-radius: 6px; flex-direction: column; pointer-events: none; z-index: 1; }
       #lorHudPersp { grid-area: 1 / 1 / 2 / 3; margin-left: 16px; }
       .panel .chip { min-height: 34px; padding: 4px 10px; }
       .panel { grid-area: 1 / 3; align-self: start; margin: 16px; max-height: calc(100% - 32px); overflow-y: auto; border-radius: 6px; padding: 16px 18px; gap: 16px; scrollbar-width: thin; scrollbar-color: var(--line-strong) transparent; z-index: 1; }
+      /* Macierz zostaje na widoku, gdy przewijasz własności */
+      #galPanel { scroll-padding-top: 130px; }
+      .panel .mat-editor { position: sticky; top: -16px; z-index: 1; margin: -16px -18px -8px; padding: 16px 18px 8px; background: var(--panel); }
       .dock { grid-area: 2 / 1 / 3 / -1; border-top: 1px solid var(--line); padding: 8px 20px 12px; gap: 6px; }
+      /* Komunikat leży na wykresie, a opis ma stałą wysokość, żeby wykres nie zmieniał skali */
+      #galDock { position: relative; z-index: 2; }
+      #galStepNote { position: absolute; left: 120px; bottom: calc(100% + 13px); background: var(--panel); border-radius: 4px; padding: 5px 12px; }
+      #presetDesc, #comboNote { min-height: 3em; }
+      #comboNote .math { line-height: 1; }
       .line { flex-wrap: nowrap; gap: 10px 20px; }
       .line > .grow { flex-basis: 0; }
       .line > .row { flex-wrap: nowrap; }
@@ -323,6 +340,9 @@
       #mod-diag.active { height: auto; min-height: calc(100vh - var(--bar)); grid-template-rows: auto minmax(260px, 1fr) auto; }
       .duo .stage-box { height: auto; }
       .diag-pick .chip { min-height: 34px; padding: 4px 11px; }
+      .panel .seg .chip, .diag-pick .seg .chip { min-height: 28px; padding: 2px 10px; }
+      .desc-row { flex-wrap: nowrap; }
+      .desc-row .btn { min-height: 34px; }
       #mod-diag .diag-head { padding: 10px 20px; border-bottom: 1px solid var(--line); }
       #mod-diag .dock { grid-area: auto; }
 
@@ -335,8 +355,14 @@
     }
     @media (min-width: 1041px) and (max-width: 1360px) and (min-height: 600px) {
       #mod-diag .line { flex-wrap: wrap; gap: 2px 20px; }
-      #comboNote { order: 1; flex-basis: 100%; }
+      #comboNote { order: 1; flex-basis: 100%; min-height: 0; }
       #tReadout { margin-right: auto; }
+    }
+    @media (min-width: 1041px) and (max-width: 1240px) and (min-height: 600px) {
+      #presetDesc { min-height: 4.5em; }
+    }
+    @media (min-width: 1041px) and (max-width: 1120px) and (min-height: 600px) {
+      #presetDesc { min-height: 6em; }
     }
     /* Niskie okno i telefon poziomo: wykres stoi z lewej, reszta przewija się obok */
     @media (min-width: 601px) and (max-height: 599px) {
@@ -344,34 +370,44 @@
       #mod-gallery.active, #mod-lorentz.active { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); align-items: start; }
       #mod-gallery > *, #mod-lorentz > * { grid-column: 2; }
       #galStage, #lorMinkStage { grid-column: 1; grid-row: 1 / span 9; position: sticky; top: 0; aspect-ratio: auto; height: 100vh; max-height: 440px; }
-      .readout { grid-template-columns: repeat(2, auto); }
       .duo .stage-box { aspect-ratio: auto; height: clamp(220px, calc(100vh - 24px), 440px); max-height: none; }
     }
     @media (max-width: 1040px), (max-height: 599px) {
       #galScrubMount { order: 1; flex-basis: 100%; }
       .drag-hint { top: auto; bottom: 8px; }
-      #leftDragHint { bottom: 48px; }
+      #leftDragHint, #rightDragHint { bottom: 48px; }
       .plot-tag.top { max-width: calc(50% - 24px); }
     }
     @media (max-width: 760px) {
       .topbar { padding: 0 6px; }
       .brand { display: none; }
       .nav-tabs { flex: 1; justify-content: space-between; }
-      .readout { grid-template-columns: auto auto; justify-content: start; gap: 2px 32px; }
+      .readout { column-gap: 14px; }
       .equation { font-size: 1.125rem; gap: 6px 4px; }
       .equation .mat-block { padding-inline: 3px; }
       .mat-name { font-size: 1rem; }
       .trace li { flex-direction: column; padding: 6px 8px; }
     }
     @media (max-width: 600px) {
-      .duo { grid-template-columns: minmax(0, 1fr); }
+      /* Jeden wykres naraz, żeby mieścił się na ekranie razem z suwakiem */
+      .duo { display: block; background: var(--panel); padding-top: 6px; }
+      .duo > .duo-pick { display: flex; margin: 0 16px 6px; }
+      .duo .plot-tag.top { max-width: none; white-space: nowrap; }
       .duo .stage-box { aspect-ratio: 1; }
+      .duo[data-view="left"] #rightStage, .duo[data-view="right"] #leftStage { display: none; }
+      .duo .plot-tag h2 { display: none; }
+      #rightDragHint { display: block; }
     }
     /* Telefon pionowo: wykres zostaje na ekranie, gdy zmieniasz macierz pod nim */
     @media (max-width: 760px) and (min-height: 600px) {
       html { scroll-padding-top: calc(38vh + 60px); }
       #galStage, #lorMinkStage { position: sticky; top: var(--bar); z-index: 5; aspect-ratio: auto; height: 38vh; }
-      .module:has(input[type="number"]:focus) > .stage-box { position: relative; top: 0; }
+      .module:has(input[type="number"]:focus) > :is(.stage-box, .duo) { position: relative; top: 0; }
+    }
+    @media (max-width: 600px) and (min-height: 600px) {
+      html:has(#mod-diag.active) { scroll-padding-top: calc(38vh + 116px); }
+      .duo { position: sticky; top: var(--bar); z-index: 5; }
+      .duo .stage-box { aspect-ratio: auto; height: 38vh; max-height: none; }
     }
     @media (max-width: 380px) {
       input.mat-inp { width: 76px; }
@@ -418,10 +454,9 @@
         <div class="drag-hint" id="galDragHint">Przeciągnij żółty wektor <i>u</i></div>
       </div>
       <div class="readout math" id="galReadout">
-        <span class="c-1"><i>e</i><sub>1</sub> → (<span id="galHudI">0, 1</span>)</span>
-        <span class="c-2"><i>e</i><sub>2</sub> → (<span id="galHudJ">−1, 0</span>)</span>
-        <span class="c-u"><i>u</i> → (<span id="galHudU">−1, 1.5</span>)</span>
         <span id="galHudDet">det = 1</span>
+        <span class="c-1" hidden><i>e</i><sub>1</sub> → (<span id="galHudI">0, 1</span>)</span>
+        <span class="c-2" hidden><i>e</i><sub>2</sub> → (<span id="galHudJ">−1, 0</span>)</span>
       </div>
 
       <div class="rail" id="galPresetRow" role="group" aria-label="Rodzaj macierzy">
@@ -435,33 +470,25 @@
       </div>
 
       <div class="panel" id="galPanel">
-        <section class="block" aria-label="Macierz M">
-          <div class="mat-editor math">
-            <span><i>M</i> =</span>
-            <div class="matrix basis">
-              <input class="mat-inp" id="mInp00" type="number" step="0.25" value="0" aria-label="Wiersz 1, kolumna 1" />
-              <input class="mat-inp" id="mInp01" type="number" step="0.25" value="-1" aria-label="Wiersz 1, kolumna 2" />
-              <input class="mat-inp" id="mInp10" type="number" step="0.25" value="1" aria-label="Wiersz 2, kolumna 1" />
-              <input class="mat-inp" id="mInp11" type="number" step="0.25" value="0" aria-label="Wiersz 2, kolumna 2" />
-            </div>
+        <div class="mat-editor math">
+          <span><i>M</i> =</span>
+          <div class="matrix basis">
+            <input class="mat-inp" id="mInp00" type="number" step="0.25" value="0" aria-label="Wiersz 1, kolumna 1" />
+            <input class="mat-inp" id="mInp01" type="number" step="0.25" value="-1" aria-label="Wiersz 1, kolumna 2" />
+            <input class="mat-inp" id="mInp10" type="number" step="0.25" value="1" aria-label="Wiersz 2, kolumna 1" />
+            <input class="mat-inp" id="mInp11" type="number" step="0.25" value="0" aria-label="Wiersz 2, kolumna 2" />
           </div>
+        </div>
+        <section class="block" aria-label="Macierz M">
           <p class="note">Kolumny to obrazy <span class="c-1"><i>e</i><sub>1</sub></span> i <span class="c-2"><i>e</i><sub>2</sub></span>. Możesz wpisać własne liczby.</p>
           <div class="exact math" id="galExactRow" hidden></div>
           <div class="block" id="galParamMount"></div>
         </section>
 
-        <details class="more" id="galWhat" open>
-          <summary>Co tu się dzieje?</summary>
-          <div class="more-body">
-            <p id="galWhatText"></p>
-            <p id="galCuriosityText" class="dim"></p>
-          </div>
-        </details>
-
         <section class="block">
           <div class="row between">
             <h2>Własności <span id="galPropsTargetLbl"><i>M</i></span></h2>
-            <div class="row" id="galPropsToggle" role="group" aria-label="Której macierzy dotyczą własności">
+            <div class="seg" id="galPropsToggle" role="group" aria-label="Której macierzy dotyczą własności">
               <button type="button" class="chip active" data-t="M" aria-pressed="true">Samo <i>M</i></button>
               <button type="button" class="chip" data-t="C" aria-pressed="false">Złożenie</button>
             </div>
@@ -478,6 +505,14 @@
           </div>
           <button class="btn" id="galSendDiagBtn" type="button">Analizuj w diagonalizacji</button>
         </section>
+
+        <details class="more" id="galWhat" open>
+          <summary>Co tu się dzieje?</summary>
+          <div class="more-body">
+            <p id="galWhatText"></p>
+            <p id="galCuriosityText" class="dim"></p>
+          </div>
+        </details>
       </div>
 
       <div class="dock" id="galDock">
@@ -525,17 +560,24 @@
         <div class="equation math" id="eqRow"></div>
         <div class="diag-pick">
           <div class="row">
-            <div class="row" role="group" aria-label="Potęga przekształcenia">
+            <div class="seg" role="group" aria-label="Potęga przekształcenia">
               <button class="chip active" id="pow1Btn" type="button" aria-pressed="true">Macierz <i>A</i></button>
               <button class="chip" id="pow2Btn" type="button" aria-pressed="false">Kwadrat <i>A</i><sup>2</sup></button>
             </div>
             <div class="row" id="presetButtons" role="group" aria-label="Przykład"></div>
           </div>
-          <p class="note" id="presetDesc"></p>
+          <div class="desc-row">
+            <p class="note" id="presetDesc"></p>
+            <button class="btn quiet" id="diagToGalBtn" type="button">Otwórz w galerii</button>
+          </div>
         </div>
       </div>
 
-      <div class="duo">
+      <div class="duo" id="diagDuo">
+        <div class="seg even duo-pick" role="group" aria-label="Który wykres pokazać">
+          <button class="chip" id="duoLeftBtn" type="button">Od razu</button>
+          <button class="chip" id="duoRightBtn" type="button">W trzech krokach</button>
+        </div>
         <div class="stage-box" id="leftStage">
           <canvas id="leftCanvas" role="img" aria-label="Przekształcenie A wykonane od razu"></canvas>
           <div class="plot-tag top">
@@ -551,6 +593,7 @@
             <h2 id="rightTitle">W trzech krokach</h2>
             <span class="math">det = <span id="detRight">1</span></span>
           </div>
+          <div class="drag-hint" id="rightDragHint">Przeciągnij żółty wektor <i>u</i></div>
           <div class="plot-tag bottom" id="rightBadge"></div>
         </div>
       </div>
@@ -566,7 +609,7 @@
         </div>
         <div class="line">
           <div class="row">
-            <button class="btn primary" id="playBtn" type="button">Pauza</button>
+            <button class="btn primary" id="playBtn" type="button">Odtwórz</button>
             <button class="btn" id="resetBtn" type="button">Początek</button>
             <button class="btn" id="step1Btn" type="button">Po <i>P</i><sup>−1</sup></button>
             <button class="btn" id="step2Btn" type="button">Po <i>D</i></button>
@@ -610,7 +653,7 @@
 
       <div class="panel">
         <section class="block">
-          <div class="halves" role="group" aria-label="Model">
+          <div class="seg even" role="group" aria-label="Model">
             <button class="chip active" id="lorModeLor" type="button">Lorentz</button>
             <button class="chip" id="lorModeGal" type="button">Galileusz</button>
           </div>
@@ -621,7 +664,7 @@
             <button class="chip math" data-b="0.8" type="button">0.8<i>c</i></button>
             <button class="chip math" data-b="0.866" type="button">0.866<i>c</i></button>
           </div>
-          <div class="halves" role="group" aria-label="Widok">
+          <div class="seg even" role="group" aria-label="Widok">
             <button class="chip" id="lorViewSBtn" type="button">Widok ze stacji</button>
             <button class="chip" id="lorViewSpBtn" type="button">Widok z rakiety</button>
           </div>
@@ -661,7 +704,7 @@
             <span class="c-d">Rakieta: <i>t′</i> = <span id="lorClkSp">0</span> s</span>
           </div>
           <div class="row">
-            <button class="btn primary" id="lorTimePlayBtn" type="button">Pauza</button>
+            <button class="btn primary" id="lorTimePlayBtn" type="button">Odtwórz</button>
             <button class="btn" id="lorTimeResetBtn" type="button"><i>t</i> = 0</button>
             <div id="lorTimeMount" class="grow" style="min-width:150px"></div>
             <details class="more pop">
@@ -877,7 +920,7 @@
         if (label) {
           const head = document.createElement("div");
           head.className = "cslider-head";
-          head.innerHTML = tex(label);
+          head.innerHTML = `<span>${tex(label)}</span><span class="snap-tip keys-only">Shift: płynnie</span>`;
           wrap.appendChild(head);
         }
 
@@ -976,7 +1019,7 @@
       const INK = { plane: "#23272c", text: "#f1f3f5", dim: "#b3bbc3", blue: "#8ccaf5", pink: "#f79bab", yellow: "#fbd84f", mint: "#83dfbf", lilac: "#cbb8f7" };
       const HALO = "rgba(35, 39, 44, 0.92)";
       const light = (a) => `rgba(241, 243, 245, ${a})`;
-      const warped = (a) => `rgba(122, 163, 196, ${a})`;  // siatka po przekształceniu
+      const EIGEN_INK = [["140, 202, 245", INK.blue], ["247, 155, 171", INK.pink]];  // proste własne v₁, v₂
       const bookFont = (px, dpr, style = "") => `${style} ${Math.round(px * dpr)}px "STIX Two Lab", "STIX Two Text", "Times New Roman", serif`;
       const uiFont = (px, dpr, weight = 400) => `${weight} ${Math.round(px * dpr)}px "Lab Sans", system-ui, sans-serif`;
 
@@ -1247,7 +1290,9 @@
         const widths = parts.map(([t, st]) => { set(st); return ctx.measureText(t).width; }), total = widths.reduce((a, b) => a + b, 0);
         const off = 16 * dpr + Math.abs(Math.cos(n)) * total / 2;
         let x = Math.max(coord.x0 + 6 * dpr, Math.min(coord.x1 - total - 6 * dpr, p.x + Math.cos(n) * off - total / 2));
-        const y = Math.max(14 * dpr, Math.min(coord.h - 14 * dpr, p.y + Math.sin(n) * off));
+        let y = Math.max(14 * dpr, Math.min(coord.h - 14 * dpr, p.y + Math.sin(n) * off));
+        // Przy górnym końcu osi stoi już litera „y”
+        if (!axis && y < 44 * dpr && x < coord.cx + 32 * dpr && x + total > coord.cx) y = 44 * dpr;
         parts.forEach(([t, st], i) => { set(st); ctx.strokeText(t, x, y); ctx.fillText(t, x, y); x += widths[i]; });
         ctx.restore();
       }
@@ -1557,7 +1602,7 @@
             snapKind: "coeff", onChange: (v) => { gal.projLam = v; galResetToSingleM(false); }
           }).el);
           mount.appendChild(createCSlider({
-            label: "Kąt prostej, na którą rzutujemy, $θ$", min: -180, max: 180, step: 0.5, value: gal.projDeg,
+            label: "Kąt prostej rzutu $θ$", min: -180, max: 180, step: 0.5, value: gal.projDeg,
             snapKind: "angle", formatVal: (v) => `${fmt(v, 1)}°`,
             onChange: (v) => { gal.projDeg = v; galSync(row, v); galResetToSingleM(false); }
           }).el);
@@ -1584,7 +1629,6 @@
             snapKind: "coeff", onChange: (v) => { gal.spiralB = v; galResetToSingleM(false); }
           }).el);
         }
-        if (mount.querySelector(".cslider")) mount.insertAdjacentHTML("beforeend", `<p class="note keys-only">Suwak zatrzymuje się na okrągłych wartościach. Z klawiszem Shift przesuwa się płynnie.</p>`);
       }
 
       const mInputs = [
@@ -1693,7 +1737,7 @@
           rot: `Cała płaszczyzna obraca się sztywno wokół $(0, 0)$ o kąt $${fmt(gal.rotDeg, 1)}°$. Pola, kąty i długości się nie zmieniają.`,
           shear: "Wyobraź sobie przesuwanie wierzchu talii kart. Jedna oś stoi w miejscu, a równoległe do niej linie przesuwają się tym bardziej, im dalej są od osi.",
           reflect: "Punkty przeskakują na drugą stronę osi jak w lustrze. Rozmiar zostaje ten sam, ale litera F jest odwrócona, a kwadrat zakreskowany, bo wyznacznik jest ujemny.",
-          proj: Math.abs(gal.projLam) < EPS ? "Dla $λ = 0$ cała płaszczyzna trafia do $(0, 0)$, więc jądro to cała płaszczyzna." : `Liliowa prosta $ker M$ zostaje zgnieciona do zera, a miętowy kierunek jest skalowany przez $λ = ${fmt(gal.projLam, 2)}$.`,
+          proj: Math.abs(gal.projLam) < EPS ? "Dla $λ = 0$ cała płaszczyzna trafia do $(0, 0)$, więc jądro to cała płaszczyzna." : `${gal.projLam > 0 ? "Różowa" : "Błękitna"} prosta $ker M$ zostaje zgnieciona do zera, a ${gal.projLam > 0 ? "błękitny" : "różowy"} kierunek jest skalowany przez $λ = ${fmt(gal.projLam, 2)}$.`,
           squeeze: "Kierunek poziomy rozciąga się $k$ razy, a pionowy tyle samo razy kurczy. Punkty ślizgają się po hiperbolach $xy = c$, a pole się nie zmienia.",
           spiral: "Każdy wektor jest jednocześnie obracany i skalowany. Tak samo działa mnożenie przez liczbę zespoloną $a + bi$.",
           custom: "Zmień dowolną liczbę w macierzy $M$, a wykres i własności od razu się przeliczą."
@@ -1725,6 +1769,10 @@
         const why = [full && `Limit to ${GAL_MAX_STEPS} kroków. Cofnij krok albo wróć do $M$.`, noInv && "$M^{-1}$ nie istnieje, bo $det M = 0$."].filter(Boolean);
         byId("galStepNote").hidden = !why.length;
         byId("galStepNote").innerHTML = tex(why.join(" "));
+
+        // Po samym M obrazy e₁ i e₂ to kolumny macierzy w panelu, więc ich nie powtarzamy
+        const onlyM = steps === 1 && gal.historyStack[1].kind === "M";
+        ["galHudI", "galHudJ"].forEach((id) => { byId(id).parentElement.hidden = onlyM; });
 
         const hBox = document.getElementById("galHistoryChips");
         keepFocus(hBox, () => {
@@ -1782,7 +1830,7 @@
         if (gal.showGrid) {
           const G = 20;
           for (let i = -G; i <= G; i++) {
-            const col = warped(i === 0 ? 0.8 : 0.55);
+            const col = light(i === 0 ? 0.45 : 0.27);
             const a1 = matVec(C, { x: i, y: -G }), a2 = matVec(C, { x: i, y: G });
             drawSeg(ctx, coord, a1.x, a1.y, a2.x, a2.y, col, 1 * dpr);
             const b1 = matVec(C, { x: -G, y: i }), b2 = matVec(C, { x: G, y: i });
@@ -1793,19 +1841,21 @@
         if (gal.showEigen) {
           if (gal.preset === "proj" && Math.abs(gal.projLam) > EPS) {
             const r = gal.projDeg * Math.PI / 180, dx = Math.cos(r) * 30, dy = Math.sin(r) * 30;
-            drawSeg(ctx, coord, -dx, -dy, dx, dy, "rgba(131, 223, 191,0.9)", 2.4 * dpr);
-            drawSeg(ctx, coord, dy, -dx, -dy, dx, "rgba(203, 184, 247,0.9)", 2 * dpr, [6 * dpr, 4 * dpr]);
-            inkLineLabel(ctx, coord, dx, dy, [["im ", ""], ["M", "italic"]], INK.mint, dpr);
-            inkLineLabel(ctx, coord, -dy, dx, [["ker ", ""], ["M", "italic"]], INK.lilac, dpr);
+            // v₁ to kierunek z większą wartością własną: obraz dla λ > 0, jądro dla λ < 0
+            const [im, ker] = gal.projLam > 0 ? EIGEN_INK : [...EIGEN_INK].reverse();
+            drawSeg(ctx, coord, -dx, -dy, dx, dy, `rgba(${im[0]}, 0.7)`, 2 * dpr);
+            drawSeg(ctx, coord, dy, -dx, -dy, dx, `rgba(${ker[0]}, 0.7)`, 2 * dpr, [6 * dpr, 4 * dpr]);
+            inkLineLabel(ctx, coord, dx, dy, [["im ", ""], ["M", "italic"]], im[1], dpr);
+            inkLineLabel(ctx, coord, -dy, dx, [["ker ", ""], ["M", "italic"]], ker[1], dpr);
           } else {
             const eig = analyzeEigen(gal.M);
             if (eig.type !== "scalar") {
-              eig.vectors.forEach((v) => drawSeg(ctx, coord, -30 * v.x, -30 * v.y, 30 * v.x, 30 * v.y, "rgba(131, 223, 191,0.6)", 1.4 * dpr, [5 * dpr, 5 * dpr]));
+              eig.vectors.forEach((v, i) => drawSeg(ctx, coord, -30 * v.x, -30 * v.y, 30 * v.x, 30 * v.y, `rgba(${EIGEN_INK[i][0]}, 0.7)`, 1.4 * dpr, [5 * dpr, 5 * dpr]));
             }
             if (gal.preset === "reflect") {
               const r = gal.reflectDeg * Math.PI / 180;
-              drawSeg(ctx, coord, -30 * Math.cos(r), -30 * Math.sin(r), 30 * Math.cos(r), 30 * Math.sin(r), "rgba(131, 223, 191,0.9)", 2.2 * dpr);
-              inkLineLabel(ctx, coord, Math.cos(r), Math.sin(r), [["oś", ""]], INK.mint, dpr);
+              drawSeg(ctx, coord, -30 * Math.cos(r), -30 * Math.sin(r), 30 * Math.cos(r), 30 * Math.sin(r), `rgba(${EIGEN_INK[0][0]}, 0.7)`, 2 * dpr);
+              inkLineLabel(ctx, coord, Math.cos(r), Math.sin(r), [["oś", ""]], INK.blue, dpr);
             }
           }
         }
@@ -1852,7 +1902,6 @@
         byId("galHudI").innerHTML = mathHTML(`${fmt(C[0][0])}, ${fmt(C[1][0])}`);
         byId("galHudJ").innerHTML = mathHTML(`${fmt(C[0][1])}, ${fmt(C[1][1])}`);
         byId("galHudDet").innerHTML = mathHTML(`det = ${gal.animT >= 1 && isSingular(gal.M) && galStackInfo().k ? 0 : fmtDet(gal.animT >= 1 ? Math.pow(matDet(gal.M), galStackInfo().k) : matDet(C))}`);
-        byId("galHudU").innerHTML = mathHTML(`${fmt(cu.x)}, ${fmt(cu.y)}`);
       }
 
       attachDragWorld(galCanvas, () => 4.0, () => matVec(gal.displayC, gal.u), (wx, wy) => {
@@ -2010,12 +2059,13 @@
           externalSource: "",
           power: 1,
           t: 0,
-          playing: !reducedMotion.matches,
+          playing: false,
           speed: 1,
           pauseTimer: 0,
           u: { x: 1, y: 0 },
           dragging: false,
           dragCanvas: null,
+          view: "right",  // który wykres widać na telefonie
           showEigenGrid: true,
           showStdGrid: true,
           showUnitSquare: true,
@@ -2407,6 +2457,17 @@
           [step1Btn, step2Btn].forEach((el) => { el.hidden = !p.diagR; });
           byId("diagTrace").classList.toggle("plain", !p.diagR);
           tSlider.classList.toggle("plain", !p.diagR);
+          updateView();
+        }
+
+        // Bez rozkładu nie ma trzech kroków, więc telefon pokazuje wtedy wykres „Od razu”
+        function updateView() {
+          const { p } = getActiveData();
+          const view = p.diagR ? state.view : "left";
+          byId("diagDuo").dataset.view = view;
+          setPressed(byId("duoLeftBtn"), view === "left");
+          setPressed(byId("duoRightBtn"), view === "right");
+          byId("duoRightBtn").disabled = !p.diagR;
         }
 
         function updateTraceUI(phase) {
@@ -2452,15 +2513,17 @@
         }
 
         function render() {
-          if (!resizeCanvas(leftCanvas, leftStage) || !resizeCanvas(rightCanvas, rightStage)) return;
+          // Na telefonie jeden z wykresów jest ukryty i ma zerowy rozmiar
+          const leftOn = resizeCanvas(leftCanvas, leftStage), rightOn = resizeCanvas(rightCanvas, rightStage);
+          if (!leftOn && !rightOn) return;
           const { M_left, M_right, phase } = getMatricesAt(state.t);
           const { p, l1k, l2k, dName } = getActiveData();
 
-          drawScene(leftCtx, leftCanvas, M_left, {
+          if (leftOn) drawScene(leftCtx, leftCanvas, M_left, {
             showFixedEigenLines: true,
             isRightCanvas: false
           });
-          drawScene(rightCtx, rightCanvas, M_right, {
+          if (rightOn) drawScene(rightCtx, rightCanvas, M_right, {
             showFixedEigenLines: false,
             isRightCanvas: true
           });
@@ -2525,7 +2588,7 @@
           });
           canvas.addEventListener("pointerdown", (e) => {
             if (!state.showTestVec || !canGrab(e)) return;
-            leftDragHint.hidden = true;
+            leftDragHint.hidden = byId("rightDragHint").hidden = true;
             state.dragging = true;
             state.dragCanvas = canvas;
             state.playing = false;
@@ -2592,24 +2655,6 @@
             loadFromGallery();
           });
           presetButtonsEl.appendChild(galBtn);
-
-          const sendToGalBtn = document.createElement("button");
-          sendToGalBtn.type = "button";
-          sendToGalBtn.className = "btn quiet";
-          sendToGalBtn.textContent = "Otwórz w galerii";
-          sendToGalBtn.addEventListener("click", () => {
-            const { Ak } = getActiveData();
-            // Galeria dostaje już gotowe A², więc po powrocie nie wolno potęgować drugi raz
-            setPower(1);
-            gal.preset = "custom"; gal.propsTarget = "M";
-            byId("galPropsToggle").querySelectorAll("button").forEach((b) => setPressed(b, b.dataset.t === "M"));
-            gal.custom = [Ak[0][0], Ak[0][1], Ak[1][0], Ak[1][1]];
-            galSelectPreset("custom");
-            galRenderParamPanel();
-            galResetToSingleM(true);
-            switchModule("gallery", true);
-          });
-          presetButtonsEl.appendChild(sendToGalBtn);
         }
 
         function loadExternalMatrix(M, label, sourceKind = "gallery") {
@@ -2650,6 +2695,23 @@
           render();
         }
 
+        [["duoLeftBtn", "left"], ["duoRightBtn", "right"]].forEach(([id, view]) => byId(id).addEventListener("click", () => {
+          state.view = view;
+          updateView();
+          render();
+        }));
+        byId("diagToGalBtn").addEventListener("click", () => {
+          const { Ak } = getActiveData();
+          // Galeria dostaje już gotowe A², więc po powrocie nie wolno potęgować drugi raz
+          setPower(1);
+          gal.preset = "custom"; gal.propsTarget = "M";
+          byId("galPropsToggle").querySelectorAll("button").forEach((b) => setPressed(b, b.dataset.t === "M"));
+          gal.custom = [Ak[0][0], Ak[0][1], Ak[1][0], Ak[1][1]];
+          galSelectPreset("custom");
+          galRenderParamPanel();
+          galResetToSingleM(true);
+          switchModule("gallery", true);
+        });
         pow1Btn.addEventListener("click", () => setPower(1));
         pow2Btn.addEventListener("click", () => setPower(2));
 
@@ -2743,7 +2805,7 @@
          ======================================================================= */
       const lor = {
         mode: "lorentz", beta: 0.6, viewT: 0, viewAnim: false, viewFrom: 0, viewTo: 0, viewProg: 0,
-        tNow: 0.6, timePlaying: !reducedMotion.matches, eventS: { x: 2.0, ct: 2.5 },
+        tNow: 0.6, timePlaying: false, eventS: { x: 2.0, ct: 2.5 },
         showHyper: true, showUnit: true, showLightAxes: false
       };
       const lorPhysStage = document.getElementById("lorPhysStage"), lorPhysCanvas = document.getElementById("lorPhysCanvas"), lorPhysCtx = lorPhysCanvas.getContext("2d");
@@ -2879,13 +2941,14 @@
           }
 
           const lightOn = lor.showLightAxes && lor.mode === "lorentz";
-          if (lor.showLightAxes && !lightOn) drawSeg(ctx, coord, -G, 0, G, 0, INK.mint, 2.8 * dpr);
+          if (lor.showLightAxes && !lightOn) drawSeg(ctx, coord, -G, 0, G, 0, INK.blue, 2.8 * dpr);
           const l1 = lor.mode === "galileo" ? toC({ x: -G, ct: -G }) : { x: -G, ct: -G };
           const l2 = lor.mode === "galileo" ? toC({ x: G, ct: G }) : { x: G, ct: G };
           const l3 = lor.mode === "galileo" ? toC({ x: -G, ct: G }) : { x: -G, ct: G };
           const l4 = lor.mode === "galileo" ? toC({ x: G, ct: -G }) : { x: G, ct: -G };
-          drawSeg(ctx, coord, l1.x, l1.ct, l2.x, l2.ct, lightOn ? INK.mint : light(0.6), (lightOn ? 2.5 : 1.7) * dpr, [6 * dpr, 4 * dpr]);
-          drawSeg(ctx, coord, l3.x, l3.ct, l4.x, l4.ct, lightOn ? INK.mint : light(0.6), (lightOn ? 2.5 : 1.7) * dpr, [6 * dpr, 4 * dpr]);
+          // λ₁ należy do (1, −1), a λ₂ do (1, 1)
+          drawSeg(ctx, coord, l1.x, l1.ct, l2.x, l2.ct, lightOn ? INK.pink : light(0.6), (lightOn ? 2.5 : 1.7) * dpr, [6 * dpr, 4 * dpr]);
+          drawSeg(ctx, coord, l3.x, l3.ct, l4.x, l4.ct, lightOn ? INK.blue : light(0.6), (lightOn ? 2.5 : 1.7) * dpr, [6 * dpr, 4 * dpr]);
 
           const ep = toC(lor.eventS), sp = coord.toScreen(ep.x, ep.ct);
           ctx.save(); ctx.fillStyle = INK.yellow;
@@ -3043,7 +3106,12 @@
       });
 
       galRenderParamPanel();
-      galResetToSingleM(false);
+      // Na wejściu galeria raz pokazuje obrót. Reszta rusza dopiero po kliknięciu
+      galResetToSingleM(!reducedMotion.matches);
+      if (gal.animActive) {
+        gal.displayC = matClone(I2);
+        gal.animDur = 1.4; gal.hold = 0.6;
+      }
       diagModule.render();
       lorUpdateUI();
       byId("lorTimePlayBtn").textContent = lor.timePlaying ? "Pauza" : "Odtwórz";
