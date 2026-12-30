@@ -40,7 +40,7 @@ Piaskownica do klikania klasycznych przekształceń liniowych na $\mathbb{R}^2$:
 * **Składanie i cofanie kroków:** klikaj **Zastosuj M**, odwracaj macierzą $M^{-1}$, cofaj przez `Ctrl+Z` i obserwuj ślady kolejnych potęg $M^k$ oraz ścieżkę żółtego wektora $\mathbf{u}$ (wraz z podglądem jego współrzędnych po każdym kroku).
 * **Litera `F` w kwadracie jednostkowym:** od razu widać, kiedy płaszczyzna odbija się lustrzanie ($\det M < 0$) albo spłaszcza na prostą ($\det M = 0$).
 * **Własności na żywo (✓ tak / ✗ nie):** podgląd $\det M$, $\mathrm{tr}(M)$, rzędu, wymiaru obrazu i jądra, wartości własnych oraz odpowiedzi tak/nie dla *monomorfizmu*, *epimorfizmu*, *izomorfizmu*, *diagonalizowalności nad* $\mathbb{R}$, *zachowania pola* oraz *kątów i długości* — z przełącznikiem między samą macierzą `M` a całym złożeniem.
-* **Pełna kontrola animacji:** prędkość od $0.1$ do $4.0$, tryb pętli oraz suwak postępu $t$ (prędkość i pętla są w sekcji **Prędkość i widok**).
+* **Pełna kontrola animacji:** prędkość od $0.1$ do $4.0$, tryb pętli oraz suwak postępu $t$ (prędkość i pętla są pod przyciskiem **Prędkość i widok** na dole ekranu).
 
 ### 2. Diagonalizacja ($A = P \cdot D \cdot P^{-1}$)
 
